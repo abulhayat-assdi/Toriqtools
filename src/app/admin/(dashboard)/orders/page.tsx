@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Search, ShoppingBag, X, CheckCircle2, Package, ChevronDown, Send, Plus, Download } from 'lucide-react';
+import { Search, ShoppingBag, X, CheckCircle2, ChevronDown, Send, Plus, Download } from 'lucide-react';
 import { downloadCourierLabel } from '@/lib/courier-label';
 import toast, { Toaster } from 'react-hot-toast';
 import { LinesEditor, ManualOrderModal, linesSubtotal, newLineKey, type EditLine } from './order-tools';
@@ -50,6 +50,30 @@ const TABS = [
   { id: 'cancelled', label: 'Failed / Cancelled' },
   { id: 'incomplete', label: 'Abandoned Orders' },
 ];
+
+const isNewOrder = (order: Order) => ['pending', 'received', 'preparing'].includes(order.status);
+
+type OrderAction = 'pending' | 'on_way' | 'delivered' | 'returned' | 'cancelled' | 'delete';
+const ORDER_ACTIONS = {
+  pending: ['on_way', 'cancelled'],
+  received: ['on_way', 'cancelled'],
+  preparing: ['on_way', 'cancelled'],
+  on_way: ['delivered', 'returned', 'cancelled', 'delete'],
+  delivered: ['pending', 'on_way', 'cancelled', 'delete'],
+  cancelled: ['pending', 'delete'],
+  payment_failed: ['pending', 'delete'],
+  returned: ['pending', 'delete'],
+  incomplete: ['pending', 'cancelled', 'delete'],
+} satisfies Record<Order['status'], OrderAction[]>;
+
+const ACTION_LABELS: Record<OrderAction, string> = {
+  pending: 'Move to New Orders',
+  on_way: 'Move to Courier (Manual)',
+  delivered: 'Mark Delivered',
+  returned: 'Not Received (Returned)',
+  cancelled: 'Cancel Order',
+  delete: 'Permanently Delete',
+};
 
 type RatioCourier = {
   key: string;
@@ -140,150 +164,6 @@ function formatFetchedAt(iso?: string | null): string {
   return date.toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-// Rendered with key={phone} so an edited number starts from a clean state.
-function SteadfastRatioBadge({ phone }: { phone: string }) {
-  // Reuse an already-cached report on mount; a lookup only ever runs on click.
-  const [data, setData] = useState<{
-    loading: boolean;
-    steadfast?: RatioSteadfast | null;
-    error?: string;
-    clicked?: boolean;
-  }>(() => {
-    const cached = phone && phone !== '—' ? readRatioCache(phone) : null;
-    return cached
-      ? { loading: false, clicked: true, steadfast: cached.steadfast }
-      : { loading: false, clicked: false };
-  });
-
-  const runCheck = async () => {
-    if (!phone || phone === '—') {
-      setData({ loading: false, clicked: true, error: 'No record' });
-      return;
-    }
-    setData({ loading: true, clicked: true });
-    try {
-      const payload = await fetchRatioReport(phone);
-      setData({ loading: false, clicked: true, steadfast: payload.steadfast });
-    } catch (err: any) {
-      setData({ loading: false, clicked: true, error: err?.message || 'Error' });
-    }
-  };
-
-  const errorMessage = data.error || data.steadfast?.error;
-  const successRate = data.steadfast && !data.steadfast.error ? data.steadfast.success_rate : undefined;
-
-  if (data.loading) {
-    return <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>লোড হচ্ছে...</span>;
-  }
-
-  if (!data.clicked) {
-    return (
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          runCheck();
-        }}
-        style={{
-          background: 'rgba(74,158,255,0.1)',
-          color: '#4a9eff',
-          border: '1px solid rgba(74,158,255,0.25)',
-          padding: '4px 8px',
-          borderRadius: 6,
-          fontSize: 11,
-          fontWeight: 600,
-          cursor: 'pointer',
-          transition: 'all 0.2s',
-        }}
-        onMouseEnter={e => (e.currentTarget.style.background = 'rgba(74,158,255,0.2)')}
-        onMouseLeave={e => (e.currentTarget.style.background = 'rgba(74,158,255,0.1)')}
-      >
-        Check Courier
-      </button>
-    );
-  }
-
-  if (errorMessage && errorMessage.toLowerCase().includes('rate limit')) {
-    return (
-      <span
-        title={errorMessage}
-        style={{
-          fontSize: 11,
-          fontWeight: 600,
-          color: '#ff4a4a',
-          background: 'rgba(255,74,74,0.1)',
-          border: '1px solid rgba(255,74,74,0.2)',
-          padding: '3px 8px',
-          borderRadius: 6,
-          display: 'inline-block',
-          cursor: 'help'
-        }}
-      >
-        এপিআই লিমিট শেষ
-      </span>
-    );
-  }
-
-  if (successRate !== undefined) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11, minWidth: 120 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <span style={{
-            width: 6,
-            height: 6,
-            borderRadius: '50%',
-            background: successRate >= 80 ? '#44d375' : successRate >= 50 ? '#f5a623' : '#ff4a4a'
-          }}></span>
-          <span style={{
-            color: successRate >= 80 ? '#44d375' : successRate >= 50 ? '#f5a623' : '#ff4a4a',
-            fontWeight: 800
-          }}>
-            রেশিও: {successRate}%
-          </span>
-        </div>
-        <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, marginTop: 1 }}>
-          মোট পার্সেল: {data.steadfast?.total}টি (পূর্বে)
-        </div>
-      </div>
-    );
-  }
-
-  if (errorMessage) {
-    return (
-      <span
-        title={errorMessage}
-        style={{
-          fontSize: 11,
-          fontWeight: 600,
-          color: '#ff4a4a',
-          background: 'rgba(255,74,74,0.1)',
-          border: '1px solid rgba(255,74,74,0.2)',
-          padding: '3px 8px',
-          borderRadius: 6,
-          display: 'inline-block',
-          cursor: 'help'
-        }}
-      >
-        চেক করা যায়নি
-      </span>
-    );
-  }
-
-  return (
-    <span style={{
-      fontSize: 11,
-      fontWeight: 600,
-      color: '#f5a623',
-      background: 'rgba(245,166,35,0.1)',
-      border: '1px solid rgba(245,166,35,0.2)',
-      padding: '3px 8px',
-      borderRadius: 6,
-      display: 'inline-block'
-    }}>
-      নতুন কাস্টমার (১ম অর্ডার)
-    </span>
-  );
-}
-
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -341,24 +221,26 @@ export default function OrdersPage() {
   const [removedItemIds, setRemovedItemIds] = useState<string[]>([]);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [showManualOrder, setShowManualOrder] = useState(false);
-  const [isSendingToCourier, setIsSendingToCourier] = useState<string | null>(null);
+  const [orderMutations, setOrderMutations] = useState<Record<string, 'send' | 'status'>>({});
   const [downloadingLabel, setDownloadingLabel] = useState<string | null>(null);
   const [zoomedColor, setZoomedColor] = useState<string | null>(null);
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean; title: string; message: string; onConfirm: () => void; confirmText?: string; isDanger?: boolean;
   }>({ isOpen: false, title: '', message: '', onConfirm: () => {} });
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const ordersRequest = useRef(0);
 
   const askConfirm = (title: string, message: string, onConfirm: () => void, confirmText = 'Confirm', isDanger = false) => {
     setConfirmModal({ isOpen: true, title, message, onConfirm, confirmText, isDanger });
   };
 
   const fetchOrders = async (showLoader = true) => {
+    const request = ++ordersRequest.current;
     if (showLoader) setLoading(true);
     try {
       const res = await fetch('/api/admin/orders');
       const data = await res.json();
-      if (data.data) setOrders(data.data as Order[]);
+      if (data.data && request === ordersRequest.current) setOrders(data.data as Order[]);
     } catch (error) {
       console.error('Error fetching orders:', error);
       if (showLoader) toast.error('Failed to load orders');
@@ -374,24 +256,35 @@ export default function OrdersPage() {
     return () => { if (pollingRef.current) clearInterval(pollingRef.current); };
   }, []);
 
+  const finishOrderMutation = (id: string) => {
+    setOrderMutations(prev => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  };
+
   const updateStatus = async (id: string, newStatus: Order['status']) => {
+    if (orderMutations[id]) return;
+    setOrderMutations(prev => ({ ...prev, [id]: 'status' }));
     try {
       const res = await fetch('/api/admin/orders', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, status: newStatus }),
       });
-      if (!res.ok) {
-        const data = await res.json();
-        alert(`Failed to update status: ${data.error}`);
-      } else {
-        if (selectedOrder && selectedOrder.id === id) {
-          setSelectedOrder(prev => prev ? { ...prev, status: newStatus } : null);
-        }
-        fetchOrders(false);
-      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update order status');
+
+      const status: Order['status'] = data.data.status;
+      setOrders(prev => prev.map(order => order.id === id ? { ...order, status } : order));
+      setSelectedOrder(prev => prev?.id === id ? { ...prev, status } : prev);
+      toast.success('Order status updated');
+      void fetchOrders(false);
     } catch (err: unknown) {
-      alert(`System error: ${err instanceof Error ? err.message : String(err)}`);
+      toast.error(err instanceof Error ? err.message : 'Failed to update order status');
+    } finally {
+      finishOrderMutation(id);
     }
   };
 
@@ -507,7 +400,8 @@ export default function OrdersPage() {
   };
 
   const sendToCourier = async (order: Order) => {
-    setIsSendingToCourier(order.id);
+    if (orderMutations[order.id]) return;
+    setOrderMutations(prev => ({ ...prev, [order.id]: 'send' }));
     try {
       const payload = {
         order_id: order.id,
@@ -528,30 +422,33 @@ export default function OrdersPage() {
         const cid: string | null = data.consignment_id || null;
         const tcode: string | null = data.tracking_code || null;
         toast.success('✅ Courier-এ পাঠানো হয়েছে! এখন Download Receipt থেকে স্টিকার নামাতে পারবেন।', { duration: 6000 });
-        if (selectedOrder && selectedOrder.id === order.id) {
-          setSelectedOrder(prev => prev ? { ...prev, consignment_id: cid, tracking_code: tcode } : null);
-        }
-        fetchOrders(false);
+        const courier = { consignment_id: cid, tracking_code: tcode };
+        setOrders(prev => prev.map(item => item.id === order.id ? { ...item, ...courier } : item));
+        setSelectedOrder(prev => prev?.id === order.id ? { ...prev, ...courier } : prev);
+        void fetchOrders(false);
       } else {
         toast.error(data.error || 'Failed to send to Steadfast');
       }
     } catch (error: unknown) {
       toast.error('System error: ' + (error instanceof Error ? error.message : String(error)));
     } finally {
-      setIsSendingToCourier(null);
+      finishOrderMutation(order.id);
     }
   };
 
   // "pending" tab shows pending + received + preparing (all not-yet-couriered);
   // "cancelled" also holds returned orders; "incomplete" (abandoned) needs a phone number.
   const matchesTab = (o: Order, tabId: string) => {
-    if (tabId === 'pending') return o.status === 'pending' || o.status === 'received' || o.status === 'preparing';
+    if (tabId === 'pending') return isNewOrder(o);
     if (tabId === 'cancelled') return o.status === 'cancelled' || o.status === 'payment_failed' || o.status === 'returned';
     if (tabId === 'incomplete') return o.status === 'incomplete' && !!o.phone && o.phone !== '—';
     return o.status === tabId;
   };
 
   const tabCount = (tabId: string) => orders.filter(o => matchesTab(o, tabId)).length;
+  const showCourierColumn = activeTab === 'pending' || activeTab === 'on_way';
+  const courierColumnLabel = activeTab === 'pending' ? 'Courier' : 'Courier Receipt';
+  const tableColumnCount = showCourierColumn ? 8 : 7;
 
   const filteredOrders = orders.filter(o => {
     if (!matchesTab(o, activeTab)) return false;
@@ -574,9 +471,9 @@ export default function OrdersPage() {
   const renderSendToCourierBtn = (order: Order, fullWidth = false) => (
     <button
       onClick={(e) => { e.stopPropagation(); sendToCourier(order); }}
-      disabled={isSendingToCourier === order.id}
+      disabled={Boolean(orderMutations[order.id])}
       style={{
-        background: isSendingToCourier === order.id
+        background: orderMutations[order.id]
           ? 'rgba(74,158,255,0.5)'
           : 'linear-gradient(135deg, #4a9eff 0%, #2563eb 100%)',
         color: 'white',
@@ -585,19 +482,20 @@ export default function OrdersPage() {
         borderRadius: 8,
         fontSize: fullWidth ? 15 : 12,
         fontWeight: 700,
-        cursor: isSendingToCourier === order.id ? 'not-allowed' : 'pointer',
+        cursor: orderMutations[order.id] ? 'not-allowed' : 'pointer',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
         width: fullWidth ? '100%' : 'auto',
-        opacity: isSendingToCourier === order.id ? 0.7 : 1,
+        opacity: orderMutations[order.id] ? 0.7 : 1,
         transition: 'all 0.2s',
-        boxShadow: isSendingToCourier === order.id ? 'none' : '0 2px 10px rgba(74,158,255,0.35)',
+        boxShadow: orderMutations[order.id] ? 'none' : '0 2px 10px rgba(74,158,255,0.35)',
+        whiteSpace: 'nowrap',
       }}
     >
       <Send size={fullWidth ? 16 : 13} />
-      {isSendingToCourier === order.id ? 'Sending...' : 'Send to Courier'}
+      {orderMutations[order.id] === 'send' ? 'Sending...' : 'Send to Courier'}
     </button>
   );
 
@@ -647,6 +545,7 @@ export default function OrdersPage() {
   const renderCompleteOrderBtn = (order: Order, fullWidth = false) => (
     <button
       onClick={(e) => { e.stopPropagation(); updateStatus(order.id, 'delivered'); }}
+      disabled={Boolean(orderMutations[order.id])}
       style={{
         background: 'linear-gradient(135deg, #44d375 0%, #1fa855 100%)',
         color: 'white',
@@ -663,11 +562,77 @@ export default function OrdersPage() {
         width: fullWidth ? '100%' : 'auto',
         transition: 'all 0.2s',
         boxShadow: '0 2px 10px rgba(68,211,117,0.35)',
+        whiteSpace: 'nowrap',
       }}
     >
       <CheckCircle2 size={fullWidth ? 16 : 13} />
       Complete Order
     </button>
+  );
+
+  const renderCourierControls = (order: Order, fullWidth = false) => {
+    if (isNewOrder(order)) {
+      if (!order.consignment_id) return renderSendToCourierBtn(order, fullWidth);
+      return (
+        <div style={{ display: 'flex', flexDirection: fullWidth ? 'column' : 'row', flexWrap: 'wrap', gap: 8 }}>
+          {renderDownloadReceiptBtn(order, fullWidth)}
+          {renderCompleteOrderBtn(order, fullWidth)}
+        </div>
+      );
+    }
+    if (order.status === 'on_way' && order.consignment_id) return renderDownloadReceiptBtn(order, fullWidth);
+    return fullWidth ? null : <span aria-label="No courier receipt">—</span>;
+  };
+
+  const handleOrderAction = (order: Order, action: OrderAction) => {
+    if (action === 'delete') return deleteOrder(order.id);
+
+    const apply = () => void updateStatus(order.id, action);
+    if (action === 'on_way') {
+      return askConfirm(
+        'কুরিয়ারে পাঠানো হিসেবে চিহ্নিত করবেন?',
+        'অর্ডারটি Courier-এ আছে ট্যাবে যাবে। এই অপশনটি শুধু অর্ডারের স্ট্যাটাস বদলায়।',
+        apply,
+        'কুরিয়ার ট্যাবে সরান'
+      );
+    }
+    if (action === 'cancelled') {
+      return askConfirm(
+        'অর্ডার বাতিল করবেন?',
+        order.consignment_id || order.status === 'on_way'
+          ? 'অর্ডারটি Failed / Cancelled ট্যাবে যাবে। কুরিয়ার বুকিং বাতিল করতে সংশ্লিষ্ট কুরিয়ার সার্ভিসে ব্যবস্থা নিন।'
+          : 'অর্ডারটি Failed / Cancelled ট্যাবে যাবে।',
+        apply,
+        'অর্ডার বাতিল করুন',
+        true
+      );
+    }
+    if (action === 'pending') {
+      return askConfirm('New Orders-এ সরাবেন?', 'অর্ডারটি আবার New Orders ট্যাবে দেখা যাবে।', apply, 'সরান');
+    }
+    apply();
+  };
+
+  const renderOrderActions = (order: Order, fullWidth = false) => (
+    <div className={fullWidth ? 'order-action order-action-wide' : 'order-action'}>
+      <select
+        aria-label={`Actions for order ${order.order_id}`}
+        defaultValue=""
+        disabled={Boolean(orderMutations[order.id])}
+        onChange={e => {
+          const select = e.currentTarget;
+          const action = select.value as OrderAction;
+          select.value = '';
+          handleOrderAction(order, action);
+        }}
+      >
+        <option value="" disabled>{orderMutations[order.id] === 'status' ? 'Updating…' : 'Action'}</option>
+        {ORDER_ACTIONS[order.status].map(action => (
+          (!fullWidth || action !== 'delete') && <option key={action} value={action}>{ACTION_LABELS[action]}</option>
+        ))}
+      </select>
+      <ChevronDown size={15} aria-hidden="true" />
+    </div>
   );
 
   return (
@@ -743,16 +708,15 @@ export default function OrdersPage() {
               <th>Product Size</th>
               <th>Address</th>
               <th>Total</th>
-              <th>Ratio</th>
-              {activeTab === 'on_way' && <th>Courier Receipt</th>}
+              {showCourierColumn && <th>{courierColumnLabel}</th>}
               <th>Action</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={activeTab === 'on_way' ? 9 : 8} className="empty-state">Loading orders...</td></tr>
+              <tr><td colSpan={tableColumnCount} className="empty-state">Loading orders...</td></tr>
             ) : filteredOrders.length === 0 ? (
-              <tr><td colSpan={activeTab === 'on_way' ? 9 : 8} className="empty-state">No orders found in this status.</td></tr>
+              <tr><td colSpan={tableColumnCount} className="empty-state">No orders found in this status.</td></tr>
             ) : (
               filteredOrders.map(order => (
                 <tr key={order.id} style={{ cursor: 'pointer' }} onClick={() => setSelectedOrder(order)}>
@@ -846,108 +810,13 @@ export default function OrdersPage() {
                   {/* Total */}
                   <td data-label="Total"><span style={{ fontWeight: 600 }}>{fmt(order.total)}</span></td>
 
-                  {/* Steadfast Ratio */}
-                  <td data-label="Ratio">
-                    <SteadfastRatioBadge key={order.phone} phone={order.phone} />
-                  </td>
-
-                  {/* Consignment ID — shown only in Courier tab */}
-                  {activeTab === 'on_way' && (
-                    <td data-label="Courier Receipt" onClick={e => e.stopPropagation()}>
-                      {order.consignment_id ? (
-                        renderDownloadReceiptBtn(order)
-                      ) : (
-                        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.3)' }}>—</span>
-                      )}
+                  {showCourierColumn && (
+                    <td data-label={courierColumnLabel} onClick={e => e.stopPropagation()}>
+                      {renderCourierControls(order)}
                     </td>
                   )}
-
                   <td data-label="Action" onClick={e => e.stopPropagation()}>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                      {/* View button removed from here */}
-
-                      {/* New / Pending → Send to Courier, or (once sent) Download Receipt + Complete Order */}
-                      {(order.status === 'pending' || order.status === 'received' || order.status === 'preparing') && (
-                        order.consignment_id ? (
-                          <>
-                            {renderDownloadReceiptBtn(order)}
-                            {renderCompleteOrderBtn(order)}
-                          </>
-                        ) : (
-                          renderSendToCourierBtn(order)
-                        )
-                      )}
-
-                      {/* On the Way → mark delivered/returned/cancelled */}
-                      {order.status === 'on_way' && (
-                        <div style={{ position: 'relative' }}>
-                          <select
-                            onChange={(e) => {
-                              if (e.target.value === 'DELETE_ORDER') { deleteOrder(order.id); }
-                              else if (e.target.value) { updateStatus(order.id, e.target.value as Order['status']); }
-                              e.target.value = '';
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                            style={{ background: '#4a9eff', color: 'white', border: 'none', padding: '6px 26px 6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', appearance: 'none', outline: 'none' }}
-                            defaultValue=""
-                          >
-                            <option value="" disabled>Action...</option>
-                            <option value="delivered">✅ Mark Delivered</option>
-                            <option value="returned">📦 Not Received (Return)</option>
-                            <option value="cancelled">❌ Cancel Order</option>
-                            <option value="DELETE_ORDER">🗑 Permanent Delete</option>
-                          </select>
-                          <ChevronDown size={14} color="white" style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-                        </div>
-                      )}
-
-                      {/* Incomplete / Abandoned checkout → confirm or delete */}
-                      {order.status === 'incomplete' && (
-                        <div style={{ position: 'relative' }}>
-                          <select
-                            onChange={(e) => {
-                              if (e.target.value === 'DELETE_ORDER') { deleteOrder(order.id); }
-                              else if (e.target.value) { updateStatus(order.id, e.target.value as Order['status']); }
-                              e.target.value = '';
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                            style={{ background: '#f5a623', color: '#000', border: 'none', padding: '6px 26px 6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer', appearance: 'none', outline: 'none' }}
-                            defaultValue=""
-                          >
-                            <option value="" disabled>Action...</option>
-                            <option value="pending">✅ Move to New Orders</option>
-                            <option value="cancelled">❌ Mark as Cancelled</option>
-                            <option value="DELETE_ORDER">🗑 Delete Entry</option>
-                          </select>
-                          <ChevronDown size={14} color="#000" style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-                        </div>
-                      )}
-
-                      {/* Delivered → edit */}
-                      {order.status === 'delivered' && (
-                        <div style={{ position: 'relative' }}>
-                          <select
-                            onChange={(e) => {
-                              if (e.target.value === 'DELETE_ORDER') { deleteOrder(order.id); }
-                              else if (e.target.value) {
-                                askConfirm('Change Order Status?', 'এই completed অর্ডারটি পরিবর্তন করতে চান?', () => updateStatus(order.id, e.target.value as Order['status']));
-                              }
-                              e.target.value = '';
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                            style={{ background: 'transparent', color: '#44d375', border: '1px solid rgba(68,211,117,0.5)', padding: '6px 26px 6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', appearance: 'none', outline: 'none' }}
-                            defaultValue=""
-                          >
-                            <option value="" disabled>Edit Status...</option>
-                            <option value="pending">Move to New Orders</option>
-                            <option value="on_way">Move to Courier-এ আছে</option>
-                            <option value="cancelled">Cancel Order</option>
-                            <option value="DELETE_ORDER">Permanent Delete</option>
-                          </select>
-                          <ChevronDown size={14} color="#44d375" style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-                        </div>
-                      )}
-                    </div>
+                    {renderOrderActions(order)}
                   </td>
                 </tr>
               ))
@@ -976,7 +845,7 @@ export default function OrdersPage() {
               </div>
             </div>
 
-            <div style={{ padding: 24, display: 'grid', gridTemplateColumns: '1fr 300px', gap: 24 }}>
+            <div className="order-detail-grid">
               {/* Left: Items + Delivery */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
@@ -1380,122 +1249,15 @@ export default function OrdersPage() {
                 <h3 style={{ fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>Actions</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 
-                  {/* Pending → Send to Courier, or (once sent) Download Receipt + Complete Order */}
-                  {(selectedOrder.status === 'pending' || selectedOrder.status === 'received' || selectedOrder.status === 'preparing') && (
-                    selectedOrder.consignment_id ? (
-                      <>
-                        {renderDownloadReceiptBtn(selectedOrder, true)}
-                        {renderCompleteOrderBtn(selectedOrder, true)}
-                      </>
-                    ) : (
-                      renderSendToCourierBtn(selectedOrder, true)
-                    )
-                  )}
-
-                  {/* On the Way → Download Receipt + delivery outcome */}
-                  {selectedOrder.status === 'on_way' && (
-                    <>
-                      {selectedOrder.consignment_id && renderDownloadReceiptBtn(selectedOrder, true)}
-                      <div style={{ position: 'relative', width: '100%' }}>
-                        <select
-                          onChange={(e) => { if (e.target.value) updateStatus(selectedOrder.id, e.target.value as Order['status']); e.target.value = ''; }}
-                          style={{ width: '100%', background: '#4a9eff', color: 'white', border: 'none', padding: '12px', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', appearance: 'none', outline: 'none' }}
-                          defaultValue=""
-                        >
-                          <option value="" disabled>Select Delivery Action...</option>
-                          <option value="delivered">✅ Mark as Delivered</option>
-                          <option value="returned">📦 Not Received (Returned)</option>
-                          <option value="cancelled">❌ Cancel Order</option>
-                        </select>
-                        <ChevronDown size={18} color="white" style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-                      </div>
-                    </>
-                  )}
-
-                  {/* Returned */}
-                  {selectedOrder.status === 'returned' && (
-                    <div style={{ background: 'rgba(245,166,35,0.1)', border: '1px solid rgba(245,166,35,0.2)', padding: 16, borderRadius: 8, textAlign: 'center', color: '#f5a623', fontSize: 13, fontWeight: 600 }}>
-                      <Package size={24} style={{ margin: '0 auto 8px' }} />
-                      Order Returned (Not Received)
-                    </div>
-                  )}
-
-                  {/* Cancelled / Payment Failed */}
-                  {(selectedOrder.status === 'cancelled' || selectedOrder.status === 'payment_failed') && (
-                    <div style={{ background: 'rgba(255,74,74,0.1)', border: '1px solid rgba(255,74,74,0.2)', padding: 16, borderRadius: 8, textAlign: 'center', color: '#ff4a4a', fontSize: 13, fontWeight: 600 }}>
-                      <X size={24} style={{ margin: '0 auto 8px' }} />
-                      Order Cancelled / Failed
-                    </div>
-                  )}
-
-                  {/* Incomplete / Abandoned Checkout */}
+                  {renderCourierControls(selectedOrder, true)}
                   {selectedOrder.status === 'incomplete' && (
-                    <>
-                      <div style={{ background: 'rgba(245,166,35,0.12)', border: '1px solid rgba(245,166,35,0.35)', padding: 16, borderRadius: 8, textAlign: 'center', color: '#f5a623', fontSize: 13, fontWeight: 600 }}>
-                        <Package size={24} style={{ margin: '0 auto 8px' }} />
-                        Incomplete Order — Customer abandoned checkout.<br />
-                        <span style={{ fontSize: 11, fontWeight: 400, opacity: 0.8 }}>Call the customer and use the button below if they agree to buy.</span>
-                      </div>
-                      <button
-                        onClick={() => {
-                          askConfirm(
-                            'Confirm this Order?',
-                            'এই incomplete অর্ডারটি নিশ্চিত করে New Orders-এ নিয়ে যাবেন?',
-                            () => updateStatus(selectedOrder.id, 'pending'),
-                            'হ্যাঁ, Confirm করুন'
-                          );
-                        }}
-                        style={{ width: '100%', background: '#f5a623', color: '#000', border: 'none', padding: '12px', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
-                      >
-                        ✅ Confirm & Move to New Orders
-                      </button>
-                      <button
-                        onClick={() => updateStatus(selectedOrder.id, 'cancelled')}
-                        style={{ width: '100%', background: 'transparent', color: '#ff4a4a', border: '1px dashed #ff4a4a', padding: '10px', borderRadius: 8, fontSize: 13, fontWeight: 500, cursor: 'pointer' }}
-                      >
-                        ❌ Mark as Cancelled
-                      </button>
-                    </>
+                    <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>
+                      Confirm the order with the customer before moving it to New Orders.
+                    </p>
                   )}
+                  {renderOrderActions(selectedOrder, true)}
 
-                  {/* Delivered */}
-                  {selectedOrder.status === 'delivered' && (
-                    <>
-                      <div style={{ background: 'rgba(68,211,117,0.1)', border: '1px solid rgba(68,211,117,0.2)', padding: 16, borderRadius: 8, textAlign: 'center', color: '#44d375', fontSize: 13, fontWeight: 600 }}>
-                        <CheckCircle2 size={24} style={{ margin: '0 auto 8px' }} />
-                        Order Completed
-                      </div>
-                      <div style={{ position: 'relative', width: '100%', marginTop: 4 }}>
-                        <select
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            if (val) { askConfirm('অর্ডার পরিবর্তন করুন', 'এই কমপ্লিটেড অর্ডারটি পরিবর্তন করতে চান?', () => updateStatus(selectedOrder.id, val as Order['status']), 'হ্যাঁ, পরিবর্তন করুন', true); }
-                            e.target.value = '';
-                          }}
-                          style={{ width: '100%', background: 'transparent', color: '#44d375', border: '1px dashed rgba(68,211,117,0.5)', padding: '10px 12px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', appearance: 'none', outline: 'none' }}
-                          defaultValue=""
-                        >
-                          <option value="" disabled>Revert / Edit...</option>
-                          <option value="pending">Move to New Orders</option>
-                          <option value="on_way">Move to Courier-এ আছে</option>
-                          <option value="cancelled">Cancel Order</option>
-                        </select>
-                        <ChevronDown size={18} color="#44d375" style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-                      </div>
-                    </>
-                  )}
-
-                  {/* Bottom danger actions */}
-                  <div style={{ marginTop: 8, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.1)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {(selectedOrder.status === 'cancelled' || selectedOrder.status === 'payment_failed' || selectedOrder.status === 'returned') && (
-                      <button
-                        onClick={() => { askConfirm('Reactivate Order?', 'Are you sure you want to reactivate this order and move it to New Orders?', () => updateStatus(selectedOrder.id, 'pending')); }}
-                        style={{ width: '100%', background: 'transparent', color: '#f5a623', border: '1px solid #f5a623', padding: '10px', borderRadius: 8, fontSize: 13, fontWeight: 500, cursor: 'pointer' }}
-                      >
-                        Reactivate Order (Move to Pending)
-                      </button>
-                    )}
-                    {/* incomplete has its own confirm/cancel buttons in the section above */}
+                  <div style={{ marginTop: 8, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
                     <button
                       onClick={() => deleteOrder(selectedOrder.id)}
                       style={{ width: '100%', background: 'rgba(255,74,74,0.1)', color: '#ff4a4a', border: '1px dashed #ff4a4a', padding: '10px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}

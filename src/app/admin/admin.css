@@ -521,6 +521,64 @@ body {
   font-weight: 600;
 }
 
+.order-action {
+  position: relative;
+  width: 110px;
+  max-width: 100%;
+}
+.order-action-wide {
+  width: 100%;
+}
+.order-action select {
+  appearance: none;
+  width: 100%;
+  padding: 6px 30px 6px 12px;
+  border: 1px solid rgba(74,158,255,0.35);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.order-action-wide select {
+  padding-block: 10px;
+  font-size: 14px;
+}
+.order-action select:not(:disabled):hover {
+  border-color: #4a9eff;
+}
+.order-action select:focus-visible {
+  outline: 2px solid #4a9eff;
+  outline-offset: 2px;
+}
+.order-action select:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.order-action svg {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  color: #4a9eff;
+  pointer-events: none;
+}
+.order-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  padding: 24px;
+}
+@media (max-width: 640px) {
+  .order-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+}
+
 /* ── Responsive ─────────────────────────────────────────── */
 @media (max-width: 1024px) {
   .stats-grid {
