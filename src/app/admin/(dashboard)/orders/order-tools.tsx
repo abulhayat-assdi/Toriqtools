@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, ShoppingBag, X, Plus, Minus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { priceForSize, resolveProductPricing, type SizeOption } from '@/lib/size-price';
 
 export type CatalogProduct = {
   id: string;
   name: string;
   price: string;
   media_urls: string[];
-  sizes: Array<{ size: string; available: boolean }>;
+  sizes: SizeOption[];
   colors: string[];
   is_available: boolean;
 };
@@ -42,7 +43,7 @@ export function lineFromProduct(p: CatalogProduct): EditLine {
     image_url: p.media_urls[0] || '',
     size: firstSize,
     color: '',
-    price: parsePrice(p.price),
+    price: parsePrice(priceForSize(p.price, p.sizes, firstSize)),
     quantity: 1,
   };
 }
@@ -60,10 +61,8 @@ function loadCatalog(): Promise<CatalogProduct[]> {
         const list: CatalogProduct[] = (d.data || []).map((p: any) => ({
           id: p.id,
           name: p.name,
-          price: p.price,
+          ...resolveProductPricing(p.price, p.sizes),
           media_urls: Array.isArray(p.media_urls) ? p.media_urls : [],
-          sizes: (Array.isArray(p.sizes) ? p.sizes : []).map((s: any) =>
-            typeof s === 'string' ? { size: s, available: true } : { size: String(s.size), available: s.available !== false }),
           colors: Array.isArray(p.colors) ? p.colors : [],
           is_available: p.is_available !== false,
         }));
@@ -184,7 +183,10 @@ export function LineEditor({ line, product, onChange, onRemove, canRemove }: {
         <div>
           <label style={labelStyle}>Size</label>
           {sizes.length > 0 ? (
-            <select value={line.size} onChange={e => onChange({ size: e.target.value })} style={{ ...inputStyle, appearance: 'auto' }}>
+            <select value={line.size} onChange={e => {
+              const size = e.target.value;
+              onChange({ size, price: parsePrice(priceForSize(product!.price, sizes, size)) });
+            }} style={{ ...inputStyle, appearance: 'auto' }}>
               <option value="" style={{ background: '#1a1a2e' }}>—</option>
               {!sizeInList && <option value={line.size} style={{ background: '#1a1a2e' }}>{line.size}</option>}
               {sizes.map(s => (
