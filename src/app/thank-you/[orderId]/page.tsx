@@ -9,7 +9,7 @@ import jsPDF from "jspdf";
 import { pushEcommerce, toItem } from "@/lib/analytics";
 import { parsePrice } from "@/lib/parse-price";
 
-type OrderItem = { id: string; name: string; price: string; image: string; quantity: number; category?: string; size?: string | null; color?: string | null; };
+type OrderItem = { id: string; name: string; price: string | number; image: string; quantity: number; category?: string; size?: string | null; color?: string | null; };
 type OrderData = {
   orderId: string;
   name: string;
@@ -24,6 +24,7 @@ type OrderData = {
   amountPaid: number;
   placedAt: string | number;
   status: string;
+  couponCode?: string | null;
 };
 
 /** Statuses that must NEVER trigger a Purchase event */
@@ -194,6 +195,7 @@ export default function ThankYouOrderPage({ params }: { params: Promise<{ orderI
 
     // ── Status gate: never fire for incomplete/failed/cancelled orders ──
     if (BLOCKED_STATUSES.has(order.status)) return;
+    if (!Number.isFinite(order.total) || order.total <= 0) return;
 
     // ── Recency gate: only orders placed within the last 30 minutes ──
     const placedMs = typeof order.placedAt === "number" ? order.placedAt : Date.parse(order.placedAt);
@@ -205,8 +207,16 @@ export default function ThankYouOrderPage({ params }: { params: Promise<{ orderI
     try { sessionStorage.setItem(dedupKey, '1'); } catch {}
     try { localStorage.setItem(dedupKey, '1'); } catch {}
 
-    const couponCode = localStorage.getItem("sv_last_coupon_code");
-    localStorage.removeItem("sv_last_coupon_code");
+    let couponCode = order.couponCode;
+    try {
+      const stored: OrderData | null = JSON.parse(localStorage.getItem("sv_last_order") ?? "null");
+      if (stored?.orderId === order.orderId) {
+        couponCode = stored.couponCode === undefined
+          ? localStorage.getItem("sv_last_coupon_code")
+          : stored.couponCode;
+        localStorage.removeItem("sv_last_coupon_code");
+      }
+    } catch { /* Storage access and coupon metadata are optional. */ }
 
     pushEcommerce("purchase", {
       // Same id is sent server-side via Meta Conversions API — lets Meta deduplicate

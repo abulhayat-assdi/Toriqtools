@@ -104,3 +104,13 @@ Fires only if: no `purchase_tracked_{orderId}` in `sessionStorage` or `localStor
 }
 ```
 `coupon` is added only when a real coupon code exists. The ids/values above are illustrative; the shape is exactly what the code emits.
+
+## Production Purchase and Meta setup
+
+The storefront loads the `GTM-K7PQDH2B` web container. Its `Meta - Purchase` tag fires on the `purchase` custom event. In live version 5, the tag reads the ecommerce object and event ID directly from the data layer. It passes numeric `ecommerce.value`, `ecommerce.currency`, and mapped `ecommerce.items` to dataset `3414641782040976`, with the top-level `event_id` as Pixel `eventID`. The browser and CAPI use the confirmed order total after discounts, including delivery, and share the exact order ID. The existing GA4 purchase tag reads the same ecommerce object.
+
+Set `FB_PIXEL_ID` in the production server environment to the dataset used by the GTM Pixel, and set `FB_CAPI_ACCESS_TOKEN` there from that dataset's Conversions API settings. The server emits `Purchase` after order creation and marks `orders.capi_sent` after Meta acknowledges the event. Use `FB_CAPI_TEST_EVENT_CODE` temporarily in a test environment to check the server event in Meta Events Manager.
+
+In GTM Preview, check that a completed test order fires one `Meta - Purchase` and one `GA4 - purchase` with the confirmed value and `BDT`. In Meta Test Events, look for Browser and Server `Purchase` entries with the same event ID and confirm deduplication. A page refresh should leave the Purchase count unchanged.
+
+For HTML domain verification, set `META_DOMAIN_VERIFICATION` on the production app to the Meta-provided content value and deploy. Confirm the `facebook-domain-verification` tag appears in the homepage HTML head, then verify the domain in Meta Business Settings. Business verification is a separate workflow in Meta Security Center and may require business documents.

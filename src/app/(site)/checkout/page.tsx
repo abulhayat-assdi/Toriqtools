@@ -9,11 +9,31 @@ import SiteConfirmModal from "@/components/ui/SiteConfirmModal";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { cartLineToItem, normalizeCategory, pushEcommerce, trackContactClick } from "@/lib/analytics";
 import { applySizePrice, type SizeOption } from "@/lib/size-price";
+import { parsePrice } from "@/lib/parse-price";
 
 const SHIPPING_OPTIONS = [
   { value: "inside", label: "ঢাকার ভিতরে", charge: 70 },
   { value: "outside", label: "ঢাকার বাইরে", charge: 120 },
 ];
+
+type CheckoutProductMeta = {
+  id: string;
+  price: string;
+  original_price: string | null;
+  discount: string | null;
+  colors: string[] | null;
+  sizes: SizeOption[];
+};
+
+type CreatedOrderItem = {
+  product_id: string;
+  product_name: string;
+  price: number;
+  quantity: number;
+  image_url: string;
+  size: string | null;
+  color: string | null;
+};
 
 function CheckoutContent() {
   const [cartItems, setCartItems] = useState<any[]>([]);
@@ -167,6 +187,7 @@ function CheckoutContent() {
     });
 
   useEffect(() => {
+    const controller = new AbortController();
     const load = async () => {
       const saved = localStorage.getItem("cart");
       const buyNowRaw = localStorage.getItem("sv_buy_now_item");
@@ -199,42 +220,45 @@ function CheckoutContent() {
         } catch (e) {}
       }
 
-      // ── Enrich items missing color/size metadata from server ──────────────────
-      // Old cart items (added before this feature) don't have availableColors /
-      // availableSizes. Fetch fresh product meta for those items so the
-      // size & color selection UI renders and the values are saved to the order.
-      const needsMeta = items.filter((item: any) => !item.availableColors && !item.availableSizes);
-      if (needsMeta.length > 0) {
+      // Cart snapshots can outlive catalog price and variant changes.
+      if (items.length > 0) {
         try {
           const res = await fetch('/api/products/meta', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ids: needsMeta.map((i: any) => i.id) }),
+            body: JSON.stringify({ ids: [...new Set(items.map((item) => item.id))] }),
+            signal: controller.signal,
           });
           if (res.ok) {
-            const { data: metaList } = await res.json();
-            const metaMap: Record<string, any> = {};
-            for (const m of metaList) metaMap[m.id] = m;
-            items = items.map((item: any) => {
-              if (metaMap[item.id] && !item.availableColors && !item.availableSizes) {
-                const meta = metaMap[item.id];
-                const colors: string[] = Array.isArray(meta.colors) ? meta.colors : [];
-                const sizes: SizeOption[] = Array.isArray(meta.sizes) ? meta.sizes : [];
-                return {
-                  ...item,
-                  availableColors: colors.length > 0 ? colors : undefined,
-                  availableSizes: sizes.length > 0 ? sizes : undefined,
-                  selectedColorIdx: colors.length > 0 ? 0 : undefined,
-                  selectedSize: sizes.length > 0 ? (sizes[0]?.size ?? undefined) : undefined,
-                };
-              }
-              return item;
+            const { data: metaList }: { data: CheckoutProductMeta[] } = await res.json();
+            const metaMap = new Map(metaList.map((meta) => [meta.id, meta]));
+            items = items.map((item) => {
+              const meta = metaMap.get(item.id);
+              if (!meta) return item;
+
+              const colors = Array.isArray(meta.colors) ? meta.colors : [];
+              const savedColor = item.availableColors?.[item.selectedColorIdx];
+              const colorIndex = colors.indexOf(savedColor);
+              return {
+                ...item,
+                basePrice: meta.price,
+                baseOriginalPrice: meta.original_price ?? "",
+                baseDiscount: meta.discount ?? "",
+                availableColors: colors.length ? colors : undefined,
+                availableSizes: meta.sizes.length ? meta.sizes : undefined,
+                selectedColorIdx: colorIndex >= 0 ? colorIndex : undefined,
+                selectedSize: meta.sizes.some((size) => size.size === item.selectedSize)
+                  ? item.selectedSize
+                  : !item.selectedSize
+                    ? meta.sizes.find((size) => size.available)?.size
+                    : undefined,
+              };
             });
           }
-        } catch (e) { /* non-fatal — proceed without meta */ }
+        } catch { /* The order endpoint still validates catalog prices. */ }
       }
-      // ─────────────────────────────────────────────────────────────────────────
 
+      if (controller.signal.aborted) return;
       const selections = initSelections(items);
       // Price each line by its selected size (a size may carry its own price)
       items = items.map((item: any) => applySizePrice(item, selections[item.id]?.size));
@@ -249,6 +273,7 @@ function CheckoutContent() {
     };
 
     load();
+    return () => controller.abort();
   }, [buyNowId]);
 
   const initSelections = (items: any[]) => {
@@ -320,19 +345,18 @@ function CheckoutContent() {
   };
 
   const subtotal = cartItems.reduce((acc, item) => {
-    const price = parseFloat(item.price.replace(/[^0-9.]/g, ""));
+    const price = parsePrice(item.price);
     return acc + price * item.quantity;
   }, 0);
 
   const originalSubtotal = cartItems.reduce((acc, item) => {
-    const orig = item.originalPrice ? parseFloat(item.originalPrice.replace(/[^0-9.]/g, "")) : 0;
-    const price = parseFloat(item.price.replace(/[^0-9.]/g, ""));
+    const orig = parsePrice(item.originalPrice ?? "");
+    const price = parsePrice(item.price);
     return acc + (orig > price ? orig : price) * item.quantity;
   }, 0);
   const productDiscount = originalSubtotal - subtotal;
 
   const couponDiscount = appliedCoupon?.discount ?? 0;
-  const discount = couponDiscount;
   const grandTotal = subtotal - couponDiscount + shippingCharge;
 
   const handleApplyCoupon = async () => {
@@ -458,7 +482,7 @@ function CheckoutContent() {
         throw new Error(result.error || result.message || 'Failed to create order');
       }
 
-      const finalOrderId = result.orderId; // This is the server-generated CTA-XXXX ID
+      const finalOrderId = result.orderId;
 
       // 2. Save to localStorage fallback for Thank You page
       const lastOrderData = {
@@ -466,35 +490,26 @@ function CheckoutContent() {
         name: form.name,
         phone: normalizedPhone,
         address: form.address,
-        items: cartItems.map(item => ({
-          id: item.id,
-          name: item.name,
+        items: (result.items as CreatedOrderItem[]).map(item => ({
+          id: item.product_id,
+          name: item.product_name,
           price: item.price,
-          image: item.image || '',
+          image: item.image_url,
           quantity: item.quantity,
-          category: normalizeCategory(item.category),
-          size: itemSelections[item.id]?.size || item.selectedSize || undefined,
-          color: (() => {
-            const ci = itemSelections[item.id]?.colorIdx ?? item.selectedColorIdx;
-            return ci !== null && ci !== undefined ? item.availableColors?.[ci] : undefined;
-          })(),
+          category: normalizeCategory(cartItems.find((line) => line.id === item.product_id)?.category),
+          size: item.size,
+          color: item.color,
         })),
-        subtotal: subtotal,
-        shipping: shippingCharge,
-        discount: discount,
-        total: grandTotal,
+        subtotal: result.subtotal,
+        shipping: result.shipping,
+        discount: result.discount,
+        total: result.total,
         paymentMethod: 'cash',
         amountPaid: 0,
-        placedAt: new Date().toISOString()
+        placedAt: result.placedAt,
+        couponCode: result.couponCode,
       };
       localStorage.setItem("sv_last_order", JSON.stringify(lastOrderData));
-
-      // Store coupon code for GA4 purchase event on thank-you page
-      if (appliedCoupon?.code) {
-        localStorage.setItem("sv_last_coupon_code", appliedCoupon.code);
-      } else {
-        localStorage.removeItem("sv_last_coupon_code");
-      }
 
       // 4. Success - Remove ONLY ordered items from global cart
       const savedCartRaw = localStorage.getItem("cart");
@@ -573,8 +588,8 @@ function CheckoutContent() {
                 ) : (
                   <div className="space-y-3">
                     {cartItems.map(item => {
-                      const price = parseFloat(item.price.replace(/[^0-9.]/g, ""));
-                      const origPrice = item.originalPrice ? parseFloat(item.originalPrice.replace(/[^0-9.]/g, "")) : null;
+                      const price = parsePrice(item.price);
+                      const origPrice = parsePrice(item.originalPrice ?? "");
                       const hasDiscount = origPrice && origPrice > price;
                       return (
                         <div key={item.id} className="flex gap-3 p-3 border border-[#f0f0f0] rounded-lg">
@@ -637,8 +652,8 @@ function CheckoutContent() {
                       </tr>
                     ) : (
                       cartItems.map((item, idx) => {
-                        const price = parseFloat(item.price.replace(/[^0-9.]/g, ""));
-                        const origPrice = item.originalPrice ? parseFloat(item.originalPrice.replace(/[^0-9.]/g, "")) : null;
+                        const price = parsePrice(item.price);
+                        const origPrice = parsePrice(item.originalPrice ?? "");
                         const hasDiscount = origPrice && origPrice > price;
                         return (
                           <tr key={item.id} className="border-b border-[#f5f5f5] hover:bg-gray-50 transition-colors">

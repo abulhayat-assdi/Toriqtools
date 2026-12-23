@@ -88,6 +88,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const logoVersion = await getLogoVersion();
+  const metaDomainVerification = process.env.META_DOMAIN_VERIFICATION?.trim();
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -111,6 +112,9 @@ export default async function RootLayout({
   return (
     <html lang="en" style={{ scrollBehavior: "smooth" }}>
       <head>
+        {metaDomainVerification && (
+          <meta name="facebook-domain-verification" content={metaDomainVerification} />
+        )}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

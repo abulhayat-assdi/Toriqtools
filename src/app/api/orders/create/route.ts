@@ -1,10 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { randomBytes } from 'crypto';
 import { prisma } from '@/lib/db';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { sendPurchaseEvent } from '@/lib/meta-capi';
 import { parsePrice } from '@/lib/parse-price';
 import { priceForSize, resolveProductPricing } from '@/lib/size-price';
+import { SITE_URL } from '@/lib/constants';
 
 
 type LineItem = { productId: string; quantity: number; size?: string | null; color?: string | null };
@@ -262,7 +263,6 @@ export async function POST(req: NextRequest) {
           payment_method: paymentMethod,
           amount_paid: 0,
           status: 'pending',
-          capi_sent: true,
           ip_address: ip !== 'unknown' ? ip : null,
           items: {
             create: resolvedItems,
@@ -271,33 +271,40 @@ export async function POST(req: NextRequest) {
       });
     });
 
-    // Server-side Meta Conversions API Purchase event (fire-and-forget; never blocks the order).
-    // event_id = orderId — the thank-you page pushes the same event_id into the dataLayer,
-    // and GTM forwards it to fbq('track','Purchase',{...},{eventID:orderId}).
-    // Meta sees matching event_name + event_id → counts the purchase only once.
-    // Guard: only fire for real orders (not drafts/incomplete), and never re-fire.
-    if (order.status !== 'incomplete' && order.status !== 'failed') {
-      void sendPurchaseEvent({
+    const orderTotal = Number(order.total);
+    const userAgent = req.headers.get('user-agent') || undefined;
+    const fbp = req.cookies.get('_fbp')?.value;
+    const fbc = req.cookies.get('_fbc')?.value;
+
+    // Run after the committed order response. GTM uses the same order ID for deduplication.
+    after(async () => {
+      const accepted = await sendPurchaseEvent({
         orderId: order.order_id,
-        total,
+        total: orderTotal,
         phone: normalizedPhone,
         customerName: name,
         clientIp: ip,
-        userAgent: req.headers.get('user-agent') || undefined,
-        eventSourceUrl: `https://toriqtools.com/thank-you/${order.order_id}`,
+        userAgent,
+        fbp,
+        fbc,
+        eventSourceUrl: `${SITE_URL}/thank-you/${order.order_id}`,
         contents: resolvedItems.map((i) => ({ id: i.product_id, quantity: i.quantity, item_price: i.price })),
       });
-    }
+      if (accepted) {
+        await prisma.order.update({ where: { id: order.id }, data: { capi_sent: true } });
+      }
+    });
 
     return NextResponse.json({
       success: true,
       orderId: order.order_id,
-      total,
-      subtotal,
-      shipping,
-      discount,
-      // Tells the thank-you page that server CAPI was already sent
-      purchaseTracked: true,
+      total: orderTotal,
+      subtotal: Number(order.subtotal),
+      shipping: Number(order.shipping),
+      discount: Number(order.discount),
+      items: resolvedItems,
+      placedAt: order.placed_at,
+      couponCode: appliedCouponCode,
     });
   } catch (err: unknown) {
     if (err instanceof Error && err.message === 'COUPON_EXHAUSTED') {
