@@ -4,17 +4,22 @@ import { useState, useEffect, Suspense, useRef, useCallback } from "react";
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Trash2, ShoppingCart, Truck, ArrowLeft, Loader2, CheckCircle2, MessageCircle } from "lucide-react";
+import { Trash2, ShoppingCart, Loader2, CheckCircle2, MessageCircle } from "lucide-react";
 import SiteConfirmModal from "@/components/ui/SiteConfirmModal";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { cartLineToItem, normalizeCategory, pushEcommerce, trackContactClick } from "@/lib/analytics";
 import { applySizePrice, type SizeOption } from "@/lib/size-price";
 import { parsePrice } from "@/lib/parse-price";
+import { formatPrice } from "@/lib/format-price";
 
 const SHIPPING_OPTIONS = [
-  { value: "inside", label: "ঢাকার ভিতরে", charge: 70 },
+  { value: "inside", label: "ঢাকার ভেতরে", charge: 70 },
   { value: "outside", label: "ঢাকার বাইরে", charge: 120 },
 ];
+
+/** One lone size or colour is not a choice, so it gets no picker. */
+const hasSizeChoice = (item: { availableSizes?: SizeOption[] }) => (item.availableSizes?.length ?? 0) > 1;
+const hasColorChoice = (item: { availableColors?: string[] }) => (item.availableColors?.length ?? 0) > 1;
 
 type CheckoutProductMeta = {
   id: string;
@@ -41,6 +46,7 @@ function CheckoutContent() {
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState<string | null>(null);
+  const [couponEnabled, setCouponEnabled] = useState(false);
   
   // Confirm Modal state
   const [confirmModal, setConfirmModal] = useState({
@@ -73,7 +79,6 @@ function CheckoutContent() {
     phone: "",
     address: "",
     shipping_zone: "outside",
-    shipping_method: "Cash on Delivery",
   });
 
   const router = useRouter();
@@ -166,7 +171,10 @@ function CheckoutContent() {
 
     fetch('/api/settings/public')
       .then(res => res.json())
-      .then(data => setWhatsappNumber(data.whatsapp_number || null))
+      .then(data => {
+        setWhatsappNumber(data.whatsapp_number || null);
+        setCouponEnabled(data.coupon_enabled === true);
+      })
       .catch(() => {});
   }, []);
 
@@ -279,11 +287,12 @@ function CheckoutContent() {
   const initSelections = (items: any[]) => {
     const initial: Record<string, { size?: string | null; colorIdx?: number | null }> = {};
     for (const item of items) {
+      const size = item.availableSizes?.length === 1 ? item.availableSizes[0].size : item.selectedSize;
       // Never preselect a stock-out size (old cart items may carry one)
-      const sizeAvailable = !item.selectedSize
-        || (item.availableSizes?.find((s: any) => s.size === item.selectedSize)?.available ?? true);
+      const sizeAvailable = !size
+        || (item.availableSizes?.find((s: SizeOption) => s.size === size)?.available ?? true);
       initial[item.id] = {
-        size: sizeAvailable ? (item.selectedSize || null) : null,
+        size: sizeAvailable ? (size || null) : null,
         colorIdx: item.availableColors?.length === 1 ? 0 : (item.selectedColorIdx ?? null),
       };
     }
@@ -348,13 +357,6 @@ function CheckoutContent() {
     const price = parsePrice(item.price);
     return acc + price * item.quantity;
   }, 0);
-
-  const originalSubtotal = cartItems.reduce((acc, item) => {
-    const orig = parsePrice(item.originalPrice ?? "");
-    const price = parsePrice(item.price);
-    return acc + (orig > price ? orig : price) * item.quantity;
-  }, 0);
-  const productDiscount = originalSubtotal - subtotal;
 
   const couponDiscount = appliedCoupon?.discount ?? 0;
   const grandTotal = subtotal - couponDiscount + shippingCharge;
@@ -426,17 +428,24 @@ function CheckoutContent() {
     let hasSelectionError = false;
     for (const item of cartItems) {
       const sel = itemSelections[item.id] || {};
-      if (item.availableSizes?.length > 0 && !sel.size) {
+      if (item.availableSizes?.length === 1 && !sel.size) {
+        // The only size is sold out and there is no picker to show it in.
+        setOrderError(`"${item.name}" এই মুহূর্তে স্টকে নেই। পণ্যটি বাদ দিয়ে আবার চেষ্টা করুন।`);
+        return;
+      }
+      if (hasSizeChoice(item) && !sel.size) {
         newErrors[item.id] = { ...newErrors[item.id], size: true };
         hasSelectionError = true;
       }
-      if (item.availableColors?.length > 1 && (sel.colorIdx === undefined || sel.colorIdx === null)) {
+      if (hasColorChoice(item) && (sel.colorIdx === undefined || sel.colorIdx === null)) {
         newErrors[item.id] = { ...newErrors[item.id], color: true };
         hasSelectionError = true;
       }
     }
     if (hasSelectionError) {
       setSelectionErrors(newErrors);
+      // The submit button is sticky, so the picker may be off screen.
+      document.getElementById("checkout-items")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
 
@@ -567,449 +576,299 @@ function CheckoutContent() {
     );
   }
 
+  // globals.css sets an unlayered `font: inherit` on form controls, hence the `!` font utilities.
+  // Inputs stay at 16px so iOS does not zoom in on focus.
+  const inputClass =
+    "w-full rounded-[8px] border bg-white px-3 text-[16px]! text-[#222] outline-none transition-colors placeholder:text-[#999] focus:border-[#eb1c24]";
+
+  if (cartItems.length === 0) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 px-4 text-center">
+        <ShoppingCart className="w-10 h-10 text-[#bbb]" />
+        <p className="text-[#666]">আপনার কার্ট খালি।</p>
+        <Link href="/" className="font-bold text-[#eb1c24] underline">কেনাকাটা চালিয়ে যান</Link>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#f5f5f5] py-3 md:py-16">
-      <div className="mx-auto max-w-[1280px] px-3 md:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_450px] gap-3 md:gap-8 items-start">
-
-          {/* Left: Your Order */}
-          <div className="bg-white rounded-[12px] shadow-sm overflow-hidden border border-[#eee]">
-            <div className="bg-[#eb1c24] px-4 py-3 flex items-center gap-2">
-              <ShoppingCart className="w-5 h-5 text-white" />
-              <h2 className="text-[16px] font-bold text-white">আপনার অর্ডার</h2>
-            </div>
-            <div className="p-3 md:p-8">
-              {/* Mobile: Card list (no horizontal scroll) */}
-              <div className="md:hidden">
-                {cartItems.length === 0 ? (
-                  <div className="py-16 text-center text-[#999]">
-                    আপনার কার্ট খালি। <Link href="/" className="text-[#eb1c24] underline ml-1">কেনাকাটা চালিয়ে যান</Link>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {cartItems.map(item => {
-                      const price = parsePrice(item.price);
-                      const origPrice = parsePrice(item.originalPrice ?? "");
-                      const hasDiscount = origPrice && origPrice > price;
-                      return (
-                        <div key={item.id} className="flex gap-3 p-3 border border-[#f0f0f0] rounded-lg">
-                          <div className="w-[60px] h-[60px] flex-shrink-0 bg-white rounded-lg overflow-hidden border border-[#eee]">
-                            {item.image ? (
-                              <img src={item.image} alt={item.name} className="w-full h-full object-contain" loading="lazy" />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-gray-300">
-                                <ShoppingCart size={20} />
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-[13px] font-semibold text-[#222] leading-snug">{item.name}</p>
-                            <div className="mt-0.5">
-                              {hasDiscount && <span className="text-[11px] text-[#999] line-through mr-1">{origPrice} টাকা</span>}
-                              <span className="text-[13px] text-[#eb1c24] font-bold">{price} টাকা</span>
-                            </div>
-                            <div className="flex items-center justify-between mt-2">
-                              <div className="flex items-center border border-[#ddd] rounded-full px-1 h-8">
-                                <button onClick={() => updateQuantity(item.id, -1)} className="w-7 h-full flex items-center justify-center text-[#999] hover:text-black transition-colors">-</button>
-                                <span className="w-7 text-center font-bold text-[13px] text-[#222]">{item.quantity}</span>
-                                <button onClick={() => updateQuantity(item.id, 1)} className="w-7 h-full flex items-center justify-center text-[#999] hover:text-black transition-colors">+</button>
-                              </div>
-                              <div className="flex items-center gap-3">
-                                <span className="text-[13px] font-bold text-[#eb1c24]">{price * item.quantity} টাকা</span>
-                                <button onClick={() => removeItem(item.id)} className="text-red-500 hover:text-red-700 transition-colors">
-                                  <Trash2 size={16} />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Desktop: Table */}
-              <div className="hidden md:block overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-[#f5f5f5] text-[14px] text-[#eb1c24] font-bold uppercase tracking-wider">
-                      <th className="px-4 py-3 border-b border-[#eee]">#</th>
-                      <th className="px-4 py-3 border-b border-[#eee]">Image</th>
-                      <th className="px-4 py-3 border-b border-[#eee]">Name</th>
-                      <th className="px-4 py-3 border-b border-[#eee]">Unit Price</th>
-                      <th className="px-4 py-3 border-b border-[#eee]">Qty</th>
-                      <th className="px-4 py-3 border-b border-[#eee]">Total</th>
-                      <th className="px-4 py-3 border-b border-[#eee]">Remove</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-[15px]">
-                    {cartItems.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="px-4 py-20 text-center text-[#999]">
-                          আপনার কার্ট খালি। <Link href="/" className="text-brand-gold underline ml-2">কেনাকাটা চালিয়ে যান</Link>
-                        </td>
-                      </tr>
+    <div className="bg-[#f5f5f5] px-3 md:py-10">
+      <form onSubmit={handlePlaceOrder} className="mx-auto max-w-[600px] space-y-3 pt-3 md:pt-0">
+        {/* Items */}
+        <div id="checkout-items" className="scroll-mt-32 rounded-[12px] border border-[#eee] bg-white px-4 divide-y divide-[#f0f0f0]">
+          {cartItems.map(item => {
+            const price = parsePrice(item.price);
+            const origPrice = parsePrice(item.originalPrice ?? "");
+            const sel = itemSelections[item.id] || {};
+            const err = selectionErrors[item.id] || {};
+            return (
+              <div key={item.id} className="py-4">
+                <div className="flex gap-3">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[#eee] bg-white text-gray-300">
+                    {item.image ? (
+                      <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
                     ) : (
-                      cartItems.map((item, idx) => {
-                        const price = parsePrice(item.price);
-                        const origPrice = parsePrice(item.originalPrice ?? "");
-                        const hasDiscount = origPrice && origPrice > price;
-                        return (
-                          <tr key={item.id} className="border-b border-[#f5f5f5] hover:bg-gray-50 transition-colors">
-                            <td className="px-4 py-4">{idx + 1}</td>
-                            <td className="px-4 py-4">
-                              <div className="w-16 h-16 bg-white rounded-lg overflow-hidden border border-[#eee]">
-                                {item.image ? (
-                                  <img src={item.image} alt={item.name} className="w-full h-full object-contain" loading="lazy" decoding="async" />
-                                ) : (
-                                  <div className="w-full h-full flex items-center justify-center text-gray-300">
-                                    <ShoppingCart size={24} />
-                                  </div>
-                                )}
-                              </div>
-                            </td>
-                            <td className="px-4 py-4 font-medium text-[#222] min-w-[150px]">{item.name}</td>
-                            <td className="px-4 py-4 whitespace-nowrap">
-                              {hasDiscount && (
-                                <div className="text-[12px] text-[#999] line-through">{origPrice} টাকা</div>
-                              )}
-                              <div className="text-[#eb1c24] font-bold">{price} টাকা</div>
-                            </td>
-                            <td className="px-4 py-4">
-                              <div className="flex items-center border border-[#ddd] rounded-full w-fit px-1 h-9">
-                                <button
-                                  onClick={() => updateQuantity(item.id, -1)}
-                                  className="w-8 h-full flex items-center justify-center text-[#999] hover:text-black transition-colors"
-                                >-</button>
-                                <span className="w-8 text-center font-bold text-[#222]">{item.quantity}</span>
-                                <button
-                                  onClick={() => updateQuantity(item.id, 1)}
-                                  className="w-8 h-full flex items-center justify-center text-[#999] hover:text-black transition-colors"
-                                >+</button>
-                              </div>
-                            </td>
-                            <td className="px-4 py-4 whitespace-nowrap">
-                              {hasDiscount && (
-                                <div className="text-[12px] text-[#999] line-through">{origPrice! * item.quantity} টাকা</div>
-                              )}
-                              <div className="text-[#eb1c24] font-bold">{price * item.quantity} টাকা</div>
-                            </td>
-                            <td className="px-4 py-4 text-center">
-                              <button
-                                onClick={() => removeItem(item.id)}
-                                className="flex flex-col items-center gap-1 text-red-500 hover:text-red-700 transition-colors"
-                              >
-                                <Trash2 size={18} />
-                                <span className="text-[10px] font-bold uppercase">বাদ দিন</span>
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })
+                      <ShoppingCart size={20} />
                     )}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Size & Color Selection */}
-              {cartItems.some(item => item.availableSizes?.length > 0 || item.availableColors?.length > 1) && (
-                <div className="mt-6 border-t border-[#f0f0f0] pt-6 space-y-4">
-                  <h3 className="text-[15px] font-bold text-[#1a1a1a]">সাইজ ও কালার নির্বাচন</h3>
-                  {cartItems.map(item => {
-                    const hasSizes = item.availableSizes?.length > 0;
-                    const hasMultipleColors = item.availableColors?.length > 1;
-                    if (!hasSizes && !hasMultipleColors) return null;
-                    const sel = itemSelections[item.id] || {};
-                    const err = selectionErrors[item.id] || {};
-                    return (
-                      <div key={item.id} className={`p-4 rounded-[8px] border ${(err.size || err.color) ? "border-red-300 bg-red-50" : "border-[#eee] bg-[#fafafa]"}`}>
-                        <p className="text-[13px] font-semibold text-[#555] mb-3">{item.name}</p>
-                        {hasSizes && (
-                          <div className="mb-3">
-                            <div className="flex items-center gap-2 mb-2 flex-wrap">
-                              <span className="text-[13px] font-bold text-[#1a1a1a]">
-                                সাইজ: <span className="text-[#555] font-normal">{sel.size || "—"}</span>
-                              </span>
-                              {sel.size && (() => {
-                                const isAvail = item.availableSizes.find((s: any) => s.size === sel.size)?.available ?? true;
-                                return (
-                                  <span className={`text-[11px] font-semibold px-1.5 py-0.5 border ${isAvail ? "text-green-700 bg-green-50 border-green-200" : "text-red-600 bg-red-50 border-red-200"}`}>
-                                    {isAvail ? "স্টকে আছে" : "স্টক আউট"}
-                                  </span>
-                                );
-                              })()}
-                            </div>
-                            <div className="flex gap-2 flex-wrap">
-                              {item.availableSizes.map(({ size, available }: any) => (
-                                <button
-                                  key={size}
-                                  type="button"
-                                  disabled={!available}
-                                  onClick={() => { setItemSelections(prev => ({ ...prev, [item.id]: { ...prev[item.id], size } })); setSelectionErrors(prev => ({ ...prev, [item.id]: { ...prev[item.id], size: false } })); selectItemSize(item.id, size); }}
-                                  className={`min-w-[44px] px-3 py-1.5 text-[13px] font-semibold border transition-all ${sel.size === size ? "bg-[#eb1c24] text-white border-[#eb1c24]" : "bg-white text-[#1a1a1a] border-[#ddd] hover:border-[#eb1c24]"} ${!available ? "opacity-40 line-through cursor-not-allowed" : ""}`}
-                                >
-                                  {size}
-                                </button>
-                              ))}
-                            </div>
-                            {err.size && <p className="text-red-500 text-[12px] mt-1.5 font-medium">অর্ডার করার পূর্বে অনুগ্রহ করে সাইজ নির্বাচন করুন</p>}
-                          </div>
-                        )}
-                        {hasMultipleColors && (
-                          <div>
-                            <span className="text-[13px] font-bold text-[#1a1a1a] block mb-2">
-                              কালার: <span className="text-[#555] font-normal">{sel.colorIdx != null ? `কালার ${sel.colorIdx + 1}` : "—"}</span>
-                            </span>
-                            <div className="flex gap-2 flex-wrap">
-                              {item.availableColors.map((imgUrl: string, idx: number) => (
-                                <button
-                                  key={idx}
-                                  type="button"
-                                  onClick={() => { setItemSelections(prev => ({ ...prev, [item.id]: { ...prev[item.id], colorIdx: idx } })); setSelectionErrors(prev => ({ ...prev, [item.id]: { ...prev[item.id], color: false } })); }}
-                                  className={`relative w-12 h-12 border-2 overflow-hidden transition-all ${sel.colorIdx === idx ? "border-[#eb1c24] shadow-md" : "border-[#ddd] hover:border-[#999]"}`}
-                                >
-                                  <img src={imgUrl} alt={`Color ${idx + 1}`} className="w-full h-full object-cover" />
-                                </button>
-                              ))}
-                            </div>
-                            {err.color && <p className="text-red-500 text-[12px] mt-1.5 font-medium">অর্ডার করার পূর্বে অনুগ্রহ করে কালার নির্বাচন করুন</p>}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="mt-4 space-y-2 w-full md:max-w-[400px] md:ml-auto">
-                {/* Coupon Code Input */}
-                <div className="pb-3 border-b border-[#f0f0f0]">
-                  {appliedCoupon ? (
-                    <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-[8px] px-4 py-2.5">
-                      <div className="flex items-center gap-2 text-green-700 text-[14px] font-bold">
-                        <CheckCircle2 size={16} />
-                        <span>কুপন <span className="font-mono">{appliedCoupon.code}</span> ব্যবহার করা হয়েছে — ৳{appliedCoupon.discount.toLocaleString()} ছাড়</span>
-                      </div>
-                      <button type="button" onClick={handleRemoveCoupon} className="text-red-500 text-[12px] font-bold hover:underline ml-2">মুছুন</button>
-                    </div>
-                  ) : (
-                    <div className="flex gap-2 w-full">
-                      <input
-                        type="text"
-                        placeholder="কুপন কোড লিখুন"
-                        value={couponInput}
-                        onChange={e => { setCouponInput(e.target.value.toUpperCase()); setCouponError(""); }}
-                        onKeyDown={e => e.key === "Enter" && (e.preventDefault(), handleApplyCoupon())}
-                        className="flex-1 min-w-0 h-[38px] px-2.5 rounded-[6px] border border-[#ddd] outline-none focus:border-[#eb1c24] text-[13px] uppercase tracking-wider"
-                      />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-[14px] font-semibold leading-snug text-[#222]">{item.name}</p>
                       <button
                         type="button"
-                        onClick={handleApplyCoupon}
-                        disabled={isApplyingCoupon || !couponInput.trim()}
-                        className="shrink-0 h-[38px] px-3 bg-[#eb1c24] text-white rounded-[6px] text-[12px] font-bold hover:bg-[#c4141b] transition-colors disabled:opacity-50 whitespace-nowrap"
+                        onClick={() => removeItem(item.id)}
+                        aria-label={`${item.name} বাদ দিন`}
+                        className="-mr-2 -mt-2 flex h-10 w-10 shrink-0 items-center justify-center text-[#999] transition-colors hover:text-red-600"
                       >
-                        {isApplyingCoupon ? <Loader2 size={14} className="animate-spin" /> : "প্রয়োগ করুন"}
+                        <Trash2 size={17} />
                       </button>
                     </div>
-                  )}
-                  {couponError && <p className="text-red-500 text-[12px] font-medium mt-1">{couponError}</p>}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex h-10 items-center rounded-[8px] border border-[#ddd]">
+                        <button type="button" aria-label="পরিমাণ কমান" disabled={item.quantity <= 1} onClick={() => updateQuantity(item.id, -1)} className="h-full w-10 text-[18px]! text-[#555] disabled:opacity-30">−</button>
+                        <span className="w-7 text-center text-[14px] font-bold text-[#222]">{item.quantity}</span>
+                        <button type="button" aria-label="পরিমাণ বাড়ান" onClick={() => updateQuantity(item.id, 1)} className="h-full w-10 text-[18px]! text-[#555]">+</button>
+                      </div>
+                      <div className="text-right leading-tight">
+                        {origPrice > price ? (
+                          <div className="text-[12px] text-[#999] line-through">{formatPrice(origPrice * item.quantity)}</div>
+                        ) : null}
+                        <div className="text-[15px] font-bold text-[#222]">{formatPrice(price * item.quantity)}</div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex justify-between text-[13px] text-[#555]">
-                  <span>সাবটোটাল:</span>
-                  <div className="text-right">
-                    {productDiscount > 0 && (
-                      <div className="text-[11px] text-[#999] line-through">৳{originalSubtotal.toLocaleString()}</div>
-                    )}
-                    <span className="font-bold text-[#222]">৳{subtotal.toLocaleString()}</span>
-                  </div>
-                </div>
-                {productDiscount > 0 && (
-                  <div className="flex justify-between text-[13px] text-green-600">
-                    <span>পণ্য ডিসকাউন্ট:</span>
-                    <span className="font-bold">−৳{productDiscount.toLocaleString()}</span>
-                  </div>
-                )}
-                {couponDiscount > 0 && (
-                  <div className="flex justify-between text-[13px] text-green-600">
-                    <span>কুপন ({appliedCoupon?.code}):</span>
-                    <span className="font-bold">−৳{couponDiscount.toLocaleString()}</span>
-                  </div>
-                )}
-                {(productDiscount > 0 || couponDiscount > 0) && (
-                  <div className="flex justify-between text-[12px] font-semibold text-green-700 bg-green-50 rounded-[6px] px-2.5 py-1.5 -mx-1">
-                    <span>সর্বমোট সঞ্চয়:</span>
-                    <span>−৳{(productDiscount + couponDiscount).toLocaleString()}</span>
+                {hasSizeChoice(item) && (
+                  <div className="mt-3">
+                    <p className="mb-1.5 text-[13px] font-bold text-[#444]">সাইজ</p>
+                    <div className="flex flex-wrap gap-2">
+                      {item.availableSizes.map(({ size, available }: SizeOption) => (
+                        <button
+                          key={size}
+                          type="button"
+                          disabled={!available}
+                          aria-pressed={sel.size === size}
+                          onClick={() => {
+                            setItemSelections(prev => ({ ...prev, [item.id]: { ...prev[item.id], size } }));
+                            setSelectionErrors(prev => ({ ...prev, [item.id]: { ...prev[item.id], size: false } }));
+                            selectItemSize(item.id, size);
+                          }}
+                          className={`h-10 min-w-[44px] rounded-[8px] border px-3 text-[13px]! font-semibold! transition-colors ${sel.size === size ? "border-[#eb1c24] bg-[#eb1c24] text-white" : "border-[#ddd] bg-white text-[#222]"} ${!available ? "cursor-not-allowed line-through opacity-40" : ""}`}
+                        >
+                          {size}
+                        </button>
+                      ))}
+                    </div>
+                    {err.size && <p className="mt-1.5 text-[13px] font-medium text-red-600">সাইজ নির্বাচন করুন</p>}
                   </div>
                 )}
-                <div className="flex justify-between text-[13px] text-[#555]">
-                  <span>ডেলিভারি চার্জ:</span>
-                  <span className="font-bold text-[#222]">৳{shippingCharge.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between text-[18px] md:text-[22px] font-bold text-[#222] pt-2 border-t border-[#eee]">
-                  <span>সর্বমোট:</span>
-                  <span className="text-[#eb1c24]">৳{grandTotal.toLocaleString()}</span>
-                </div>
-                <p className="text-red-600 text-[12px] md:text-[13px] font-bold text-center pt-1.5">
-                  নিশ্চিত হয়ে অর্ডার করবেন। অযথা অর্ডার করবেন না।
-                </p>
-              </div>
 
-              <div className="mt-4">
-                <Link href="/" className="inline-flex items-center gap-1.5 px-4 py-2 bg-black text-white rounded-[6px] text-[12px] font-bold uppercase tracking-wide hover:opacity-80 transition-opacity">
-                  <ArrowLeft size={14} /> কেনাকাটায় ফিরে যান
-                </Link>
+                {hasColorChoice(item) && (
+                  <div className="mt-3">
+                    <p className="mb-1.5 text-[13px] font-bold text-[#444]">কালার</p>
+                    <div className="flex flex-wrap gap-2">
+                      {item.availableColors.map((imgUrl: string, idx: number) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          aria-pressed={sel.colorIdx === idx}
+                          onClick={() => {
+                            setItemSelections(prev => ({ ...prev, [item.id]: { ...prev[item.id], colorIdx: idx } }));
+                            setSelectionErrors(prev => ({ ...prev, [item.id]: { ...prev[item.id], color: false } }));
+                          }}
+                          className={`h-12 w-12 overflow-hidden rounded-[8px] border-2 transition-colors ${sel.colorIdx === idx ? "border-[#eb1c24]" : "border-[#ddd]"}`}
+                        >
+                          <img src={imgUrl} alt={`কালার ${idx + 1}`} className="h-full w-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                    {err.color && <p className="mt-1.5 text-[13px] font-medium text-red-600">কালার নির্বাচন করুন</p>}
+                  </div>
+                )}
               </div>
-            </div>
+            );
+          })}
+        </div>
+
+        {/* Customer details */}
+        <div className="space-y-3 rounded-[12px] border border-[#eee] bg-white p-4">
+          <div>
+            <label htmlFor="co-name" className="mb-1 block text-[13px] font-bold text-[#444]">আপনার নাম</label>
+            <input
+              id="co-name"
+              required
+              type="text"
+              placeholder="আপনার নাম লিখুন"
+              autoComplete="name"
+              className={`${inputClass} h-12 border-[#ddd]`}
+              value={form.name}
+              onChange={e => setForm({ ...form, name: e.target.value })}
+            />
           </div>
 
-          {/* Right: Delivery Info */}
-          <div className="bg-white rounded-[12px] shadow-sm overflow-hidden border border-[#eee]">
-            <div className="bg-[#1a1a1a] px-4 py-3 flex items-center gap-2 border-b border-[#f0f0f0]">
-              <Truck className="w-5 h-5 text-white" />
-              <h2 className="text-[16px] font-bold text-white">ডেলিভারি তথ্য</h2>
-            </div>
-            <div className="p-3 md:p-8">
-              <form onSubmit={handlePlaceOrder} className="space-y-3 md:space-y-6">
-              <div>
-                <label className="block text-[13px] font-bold text-[#555] mb-1">আপনার নাম*</label>
-                <input
-                  required
-                  type="text"
-                  placeholder="আপনার নাম লিখুন"
-                  autoComplete="name"
-                  className="w-full h-[42px] px-3 rounded-[8px] border border-[#ddd] outline-none focus:border-[#eb1c24] transition-colors text-[14px]"
-                  value={form.name}
-                  onChange={e => setForm({...form, name: e.target.value})}
-                />
-              </div>
+          <div>
+            <label htmlFor="co-phone" className="mb-1 block text-[13px] font-bold text-[#444]">মোবাইল নম্বর</label>
+            <input
+              id="co-phone"
+              required
+              type="tel"
+              ref={phoneRef}
+              placeholder="01XXXXXXXXX"
+              autoComplete="tel"
+              aria-invalid={phoneError}
+              className={`${inputClass} scroll-mt-32 h-12 ${phoneError ? "border-red-500" : "border-[#ddd]"}`}
+              value={form.phone}
+              onChange={e => {
+                setForm({ ...form, phone: e.target.value.replace(/[^0-9+\-]/g, "") });
+                if (phoneError) setPhoneError(false);
+              }}
+            />
+            {phoneError && (
+              <p className="mt-1 text-[13px] font-medium text-red-600">১১ ডিজিটের সঠিক মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)</p>
+            )}
+          </div>
 
-              <div>
-                <label className="block text-[13px] font-bold text-[#555] mb-1">আপনার মোবাইল নম্বর*</label>
-                <input
-                  required
-                  type="tel"
-                  ref={phoneRef}
-                  placeholder="01XXXXXXXXX"
-                  autoComplete="tel"
-                  className={`w-full h-[42px] px-3 rounded-[8px] border ${phoneError ? 'border-red-500' : 'border-[#ddd]'} outline-none focus:border-[#eb1c24] transition-colors text-[14px]`}
-                  value={form.phone}
-                  onChange={e => {
-                    setForm({...form, phone: e.target.value.replace(/[^0-9+\-]/g, '')});
-                    if (phoneError) setPhoneError(false);
-                  }}
-                />
-                {phoneError && (
-                  <p className="text-red-500 text-[12px] font-bold mt-1">
-                    অনুগ্রহ করে একটি সঠিক মোবাইল নম্বর দিন — ১১ ডিজিটের বাংলাদেশি নম্বর হতে হবে (যেমন: 01XXXXXXXXX)
-                  </p>
-                )}
-              </div>
+          <div>
+            <label htmlFor="co-address" className="mb-1 block text-[13px] font-bold text-[#444]">সম্পূর্ণ ঠিকানা</label>
+            <textarea
+              id="co-address"
+              required
+              rows={2}
+              placeholder="বাসা/রোড, এলাকা, থানা, জেলা"
+              autoComplete="street-address"
+              className={`${inputClass} resize-none border-[#ddd] py-2.5`}
+              value={form.address}
+              onChange={e => setForm({ ...form, address: e.target.value })}
+            />
+          </div>
 
-              <div>
-                <label className="block text-[13px] font-bold text-[#555] mb-1">আপনার ঠিকানা*</label>
-                <textarea
-                  required
-                  placeholder="আপনার সম্পূর্ণ ঠিকানা লিখুন (বাসা নম্বর, রোড নম্বর, এলাকা, থানা, জেলা)"
-                  autoComplete="street-address"
-                  className="w-full h-[80px] p-3 rounded-[8px] border border-[#ddd] outline-none focus:border-[#eb1c24] transition-colors text-[14px] resize-none"
-                  value={form.address}
-                  onChange={e => setForm({...form, address: e.target.value})}
-                />
-              </div>
-
-              <div>
-                <label className="block text-[13px] font-bold text-[#555] mb-2">ডেলিভারি এলাকা*</label>
-                <div className="space-y-2">
-                  {SHIPPING_OPTIONS.map(opt => (
-                    <label
-                      key={opt.value}
-                      className={`flex items-center gap-2.5 p-2.5 rounded-[8px] border-2 cursor-pointer transition-all ${
-                        form.shipping_zone === opt.value
-                          ? "border-[#eb1c24] bg-[#f0f5f2]"
-                          : "border-[#ddd] hover:border-[#aaa]"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="shipping_zone"
-                        value={opt.value}
-                        checked={form.shipping_zone === opt.value}
-                        onChange={() => {
-                          setForm({ ...form, shipping_zone: opt.value });
-                          setShippingCharge(opt.charge);
-                          if (opt.value !== form.shipping_zone) {
-                            pushEcommerce("add_shipping_info", {
-                              items: toTrackItems(cartItems, itemSelections),
-                              extra: { shipping_tier: opt.value === "inside" ? "Inside Dhaka" : "Outside Dhaka" },
-                            });
-                          }
-                        }}
-                        className="w-4 h-4 accent-[#eb1c24]"
-                      />
-                      <div className="flex justify-between items-center w-full">
-                        <span className="text-[14px] font-semibold text-[#222]">{opt.label}</span>
-                        <span className="text-[14px] font-bold text-[#eb1c24]">৳{opt.charge}</span>
-                      </div>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[13px] font-bold text-[#555] mb-1">ডেলিভারি পদ্ধতি*</label>
-                <select
-                  required
-                  className="w-full h-[42px] px-3 rounded-[8px] border border-[#ddd] outline-none focus:border-[#eb1c24] transition-colors text-[14px] bg-white appearance-none"
-                  style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23666'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 16px center', backgroundSize: '16px' }}
-                  value={form.shipping_method}
-                  onChange={e => setForm({...form, shipping_method: e.target.value})}
+          <fieldset>
+            <legend className="mb-1 text-[13px] font-bold text-[#444]">ডেলিভারি এলাকা</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {SHIPPING_OPTIONS.map(opt => (
+                <label
+                  key={opt.value}
+                  className={`flex h-12 cursor-pointer items-center justify-center rounded-[8px] border text-[14px] font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#eb1c24]/40 ${
+                    form.shipping_zone === opt.value
+                      ? "border-[#eb1c24] bg-[#fff1f1] text-[#c4141b]"
+                      : "border-[#ddd] text-[#444]"
+                  }`}
                 >
-                  <option value="Cash on Delivery">ক্যাশ অন ডেলিভারি (Cash on Delivery)</option>
-                </select>
-              </div>
+                  <input
+                    type="radio"
+                    name="shipping_zone"
+                    value={opt.value}
+                    checked={form.shipping_zone === opt.value}
+                    onChange={() => {
+                      setForm({ ...form, shipping_zone: opt.value });
+                      setShippingCharge(opt.charge);
+                      pushEcommerce("add_shipping_info", {
+                        items: toTrackItems(cartItems, itemSelections),
+                        extra: { shipping_tier: opt.value === "inside" ? "Inside Dhaka" : "Outside Dhaka" },
+                      });
+                    }}
+                    className="sr-only"
+                  />
+                  {opt.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
 
-              {orderError && (
-                <div className="bg-red-50 border border-red-200 rounded-[8px] px-4 py-3 text-[13px] font-semibold text-red-600">
-                  <p>{orderError}</p>
-                  {orderError.includes("ইতিমধ্যে একটি অর্ডার") && (
-                    <>
-                      <p className="mt-1">আরেকটি অর্ডার করতে চাইলে হোয়াটসঅ্যাপে যোগাযোগ করুন।</p>
-                      <a
-                        href={buildWhatsAppUrl(whatsappNumber)}
-                        onClick={() => trackContactClick("whatsapp", "checkout")}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2 inline-flex items-center justify-center gap-2 w-full h-[42px] bg-[#25D366] text-white rounded-[6px] text-[13px] font-bold hover:opacity-90 transition-opacity"
-                      >
-                        <MessageCircle size={16} /> হোয়াটসঅ্যাপে মেসেজ করুন
-                      </a>
-                    </>
-                  )}
+        {/* Price summary */}
+        <div className="space-y-2 rounded-[12px] border border-[#eee] bg-white p-4 text-[14px] text-[#555]">
+          {(couponEnabled || appliedCoupon) && (
+            <div className="border-b border-[#f0f0f0] pb-3">
+              {appliedCoupon ? (
+                <div className="flex items-center justify-between gap-2 font-semibold text-green-700">
+                  <span className="flex items-center gap-2"><CheckCircle2 size={16} /> কুপন {appliedCoupon.code}</span>
+                  <button type="button" onClick={handleRemoveCoupon} className="px-2 py-1 text-[13px] text-red-600 hover:underline">মুছুন</button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    aria-label="কুপন কোড"
+                    placeholder="কুপন কোড"
+                    value={couponInput}
+                    onChange={e => { setCouponInput(e.target.value.toUpperCase()); setCouponError(""); }}
+                    onKeyDown={e => {
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      handleApplyCoupon();
+                    }}
+                    className={`${inputClass} h-11 min-w-0 flex-1 border-[#ddd]`}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyCoupon}
+                    disabled={isApplyingCoupon || !couponInput.trim()}
+                    className="h-11 shrink-0 rounded-[8px] border border-[#222] px-4 text-[13px]! font-bold! text-[#222] disabled:opacity-40"
+                  >
+                    {isApplyingCoupon ? <Loader2 size={14} className="animate-spin" /> : "প্রয়োগ করুন"}
+                  </button>
                 </div>
               )}
-
-              <button
-                type="submit"
-                disabled={isPlacingOrder || cartItems.length === 0}
-                className="w-full h-[48px] md:h-[60px] bg-[#eb1c24] text-white rounded-[8px] text-[15px] md:text-[18px] font-bold uppercase tracking-wide hover:bg-[#1a1a1a] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-              >
-                {isPlacingOrder ? (
-                  <>
-                    <Loader2 className="animate-spin" />
-                    অর্ডার সম্পন্ন হচ্ছে...
-                  </>
-                ) : (
-                  "অর্ডার কনফার্ম করুন"
-                )}
-              </button>
-            </form>
+              {couponError && <p className="mt-1 text-[13px] font-medium text-red-600">{couponError}</p>}
+            </div>
+          )}
+          <div className="flex justify-between">
+            <span>সাবটোটাল</span>
+            <span className="font-semibold text-[#222]">{formatPrice(subtotal)}</span>
           </div>
-
+          {couponDiscount > 0 && (
+            <div className="flex justify-between text-green-700">
+              <span>কুপন ছাড়</span>
+              <span className="font-semibold">−{formatPrice(couponDiscount)}</span>
+            </div>
+          )}
+          <div className="flex justify-between">
+            <span>ডেলিভারি চার্জ</span>
+            <span className="font-semibold text-[#222]">{formatPrice(shippingCharge)}</span>
+          </div>
+          <div className="flex justify-between border-t border-[#eee] pt-2 text-[18px] font-bold text-[#222]">
+            <span>সর্বমোট</span>
+            <span>{formatPrice(grandTotal)}</span>
           </div>
         </div>
-      </div>
+
+        {/* Sticks above the mobile bottom nav; the extra bottom padding clears the nav's raised Home button. */}
+        <div className="sticky bottom-[calc(54px+env(safe-area-inset-bottom))] z-20 -mx-3 border-t border-[#eee] bg-white px-3 pb-6 pt-3 md:bottom-0 md:mx-0 md:rounded-[12px] md:border md:p-4">
+          {orderError && (
+            <div role="alert" className="mb-2 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-semibold text-red-600">
+              <p>{orderError}</p>
+              {orderError.includes("ইতিমধ্যে একটি অর্ডার") && (
+                <a
+                  href={buildWhatsAppUrl(whatsappNumber)}
+                  onClick={() => trackContactClick("whatsapp", "checkout")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex items-center gap-1.5 text-green-700 underline"
+                >
+                  <MessageCircle size={15} /> আরেকটি অর্ডার করতে হোয়াটসঅ্যাপে মেসেজ করুন
+                </a>
+              )}
+            </div>
+          )}
+          <button
+            type="submit"
+            disabled={isPlacingOrder}
+            className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#eb1c24] text-[16px]! font-bold! text-white transition-colors hover:bg-[#c4141b] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isPlacingOrder ? (
+              <>
+                <Loader2 className="animate-spin" size={18} />
+                অর্ডার সম্পন্ন হচ্ছে...
+              </>
+            ) : (
+              `অর্ডার কনফার্ম করুন — ${formatPrice(grandTotal)}`
+            )}
+          </button>
+          <p className="mt-1.5 text-center text-[12px] text-[#666]">ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন</p>
+        </div>
+      </form>
       <SiteConfirmModal 
         isOpen={confirmModal.isOpen}
         title={confirmModal.title}

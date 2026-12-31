@@ -234,6 +234,7 @@ model SiteSettings {
   currency_code         String? @default("BDT")
   currency_symbol       String? @default("Tk")
   footer_social_heading String?
+  coupon_enabled        Boolean @default(false)
 
   @@map("site_settings")
 }

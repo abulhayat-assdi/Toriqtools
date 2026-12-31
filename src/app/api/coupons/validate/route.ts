@@ -21,6 +21,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid subtotal.' }, { status: 400 });
     }
 
+    const settings = await prisma.siteSettings.findUnique({
+      where: { id: 1 },
+      select: { coupon_enabled: true },
+    });
+    if (!settings?.coupon_enabled) {
+      return NextResponse.json({ error: 'কুপন সুবিধা এখন বন্ধ আছে।' }, { status: 403 });
+    }
+
     const coupon = await prisma.coupon.findUnique({
       where: { code: code.trim().toUpperCase() },
     });

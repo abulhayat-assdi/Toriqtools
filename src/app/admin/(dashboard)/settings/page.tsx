@@ -19,6 +19,7 @@ export default function SettingsPage() {
     currency_code: 'BDT',
     currency_symbol: 'Tk',
     footer_social_heading: 'Contact Us in any way',
+    coupon_enabled: false,
   });
 
   const fetchSettings = async () => {
@@ -38,6 +39,7 @@ export default function SettingsPage() {
         currency_code: data.data.currency_code || 'BDT',
         currency_symbol: data.data.currency_symbol || 'Tk',
         footer_social_heading: data.data.footer_social_heading || 'Contact Us in any way',
+        coupon_enabled: data.data.coupon_enabled ?? false,
       });
     }
     setLoading(false);
@@ -92,6 +94,19 @@ export default function SettingsPage() {
               <div className="form-group"><label className="form-label">Tagline</label><input className="form-input" value={form.site_tagline} onChange={handle('site_tagline')} /></div>
             </div>
             <div className="form-group"><label className="form-label">Meta Description (SEO)</label><input className="form-input" value={form.meta_description} onChange={handle('meta_description')} /></div>
+          </div>
+
+          <div className="section-card" style={{ marginBottom: 20 }}>
+            <p className="section-card-title">Checkout</p>
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', marginBottom: 0 }}>
+              <input
+                type="checkbox"
+                checked={form.coupon_enabled}
+                onChange={e => setForm({ ...form, coupon_enabled: e.target.checked })}
+                style={{ width: 18, height: 18 }}
+              />
+              Show coupon code field on checkout
+            </label>
           </div>
 
           <div className="section-card">

@@ -209,6 +209,18 @@ export async function POST(req: NextRequest) {
     let couponMaxUses = 0;
 
     if (couponCode) {
+      // Refuse rather than silently drop the discount the customer was shown.
+      const settings = await prisma.siteSettings.findUnique({
+        where: { id: 1 },
+        select: { coupon_enabled: true },
+      });
+      if (!settings?.coupon_enabled) {
+        return NextResponse.json(
+          { error: 'কুপন সুবিধা এখন বন্ধ আছে। কুপনটি মুছে আবার অর্ডার করুন।' },
+          { status: 400 }
+        );
+      }
+
       const coupon = await prisma.coupon.findUnique({
         where: { code: couponCode.toUpperCase() },
       });
