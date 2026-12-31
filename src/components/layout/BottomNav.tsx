@@ -2,56 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Grid2X2, ShoppingBag, Phone } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Home, Grid2X2 } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { trackContactClick } from "@/lib/analytics";
 
 export default function BottomNav({ whatsappNumber }: { whatsappNumber?: string | null }) {
   const pathname = usePathname();
-  const [cartCount, setCartCount] = useState(0);
-
-  useEffect(() => {
-    const sync = () => {
-      try {
-        const saved = localStorage.getItem("cart");
-        if (saved) {
-          const items = JSON.parse(saved);
-          const count = Array.isArray(items)
-            ? items.reduce((acc: number, i: any) => acc + (i.quantity || 1), 0)
-            : 0;
-          setCartCount(count);
-        } else {
-          setCartCount(0);
-        }
-      } catch {
-        setCartCount(0);
-      }
-    };
-
-    sync();
-    window.addEventListener("cart:add", sync);
-    window.addEventListener("cart:clear", sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener("cart:add", sync);
-      window.removeEventListener("cart:clear", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
 
   const isHomeActive = pathname === "/";
   const isMenuActive =
     !isHomeActive && pathname.startsWith("/collections");
-  const isCartActive = pathname === "/cart";
-  const isContactActive = pathname === "/pages/contact";
-
   const itemBase =
     "relative flex flex-col items-center justify-center gap-0.5 py-2 transition-colors";
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-[90] md:hidden bg-[#eb1c24] border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
-      <div className="grid grid-cols-5 items-end">
+      <div className="grid grid-cols-3 items-end">
 
         {/* 1 — Menu */}
         <Link
@@ -67,51 +33,16 @@ export default function BottomNav({ whatsappNumber }: { whatsappNumber?: string 
           <span className="text-[9px] font-medium leading-none">Menu</span>
         </Link>
 
-        {/* 2 — Cart */}
-        <Link
-          href="/cart"
-          className={`${itemBase} ${
-            isCartActive ? "text-white" : "text-white/55 hover:text-white/80"
-          }`}
-        >
-          {isCartActive && (
+        {/* 2 — Home (always white) */}
+        <Link href="/" className={`${itemBase} text-white`}>
+          {isHomeActive && (
             <span className="absolute top-0 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-white" />
           )}
-          <div className="relative">
-            <ShoppingBag size={22} strokeWidth={isCartActive ? 2 : 1.8} />
-            {cartCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 flex h-[16px] w-[16px] items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white leading-none">
-                {cartCount > 9 ? "9+" : cartCount}
-              </span>
-            )}
-          </div>
-          <span className="text-[9px] font-medium leading-none">Cart</span>
+          <Home size={22} strokeWidth={2} />
+          <span className="text-[9px] font-medium leading-none">Home</span>
         </Link>
 
-        {/* 3 — Home (centre, raised) */}
-        <Link
-          href="/"
-          className="relative flex flex-col items-center justify-end gap-0.5 pb-1.5 transition-colors"
-        >
-          <div
-            className={`-mt-4 flex h-[52px] w-[52px] items-center justify-center rounded-full shadow-lg border-2 transition-all ${
-              isHomeActive
-                ? "bg-white border-white text-[#eb1c24]"
-                : "bg-[#f04148] border-white/30 text-white hover:bg-[#2d6347]"
-            }`}
-          >
-            <Home size={22} strokeWidth={isHomeActive ? 2.2 : 1.8} />
-          </div>
-          <span
-            className={`text-[9px] font-medium leading-none ${
-              isHomeActive ? "text-white" : "text-white/55"
-            }`}
-          >
-            Home
-          </span>
-        </Link>
-
-        {/* 4 — WhatsApp */}
+        {/* 3 — WhatsApp */}
         <a
           href={buildWhatsAppUrl(whatsappNumber)}
           onClick={() => trackContactClick("whatsapp", "bottom_nav")}
@@ -129,21 +60,6 @@ export default function BottomNav({ whatsappNumber }: { whatsappNumber?: string 
           </svg>
           <span className="text-[9px] font-medium leading-none">WhatsApp</span>
         </a>
-
-        {/* 5 — Contact */}
-        <Link
-          href="/pages/contact"
-          className={`${itemBase} ${
-            isContactActive ? "text-white" : "text-white/55 hover:text-white/80"
-          }`}
-        >
-          {isContactActive && (
-            <span className="absolute top-0 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-white" />
-          )}
-          <Phone size={22} strokeWidth={isContactActive ? 2 : 1.8} />
-          <span className="text-[9px] font-medium leading-none">Contact</span>
-        </Link>
-
       </div>
     </nav>
   );

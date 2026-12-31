@@ -834,8 +834,8 @@ function CheckoutContent() {
           </div>
         </div>
 
-        {/* Sticks above the mobile bottom nav; the extra bottom padding clears the nav's raised Home button. */}
-        <div className="sticky bottom-[calc(54px+env(safe-area-inset-bottom))] z-20 -mx-3 border-t border-[#eee] bg-white px-3 pb-6 pt-3 md:bottom-0 md:mx-0 md:rounded-[12px] md:border md:p-4">
+        {/* Sticks right above the mobile bottom nav (50px tall). */}
+        <div className="sticky bottom-[calc(50px+env(safe-area-inset-bottom))] z-20 -mx-3 border-t border-[#eee] bg-white px-3 py-3 md:bottom-0 md:mx-0 md:rounded-[12px] md:border md:p-4">
           {orderError && (
             <div role="alert" className="mb-2 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-semibold text-red-600">
               <p>{orderError}</p>

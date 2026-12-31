@@ -73,13 +73,13 @@ export default async function Footer() {
   });
 
   return (
-    <footer className="bg-[#1a1a1a] text-white">
+    <footer className="bg-[#1a1a1a] pb-[calc(60px+env(safe-area-inset-bottom))] text-white md:pb-0">
       {/* Main footer grid */}
-      <div className="mx-auto max-w-[1280px] px-6 md:px-10 py-12 md:py-16">
-        <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <div className="mx-auto max-w-[1280px] px-6 md:px-10 py-8 md:py-16">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:gap-10">
 
           {/* Brand column */}
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <div className="mb-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo.png" alt="Toriq Tools" className="h-12 w-auto rounded-md bg-white px-2 py-1" />
@@ -156,11 +156,12 @@ export default async function Footer() {
           </div>
 
           {/* Support column — dynamic from published support pages with show_in_footer */}
-          <div>
+          {/* On phones it takes a full row, with its links in two columns, when Help and Shop already fill the row above */}
+          <div className={otherColumns.length > 0 ? "col-span-2 md:col-span-1" : ""}>
             <h3 className="text-[13px] font-semibold uppercase tracking-widest text-gray-400 mb-4">Support</h3>
-            <div className="space-y-3">
+            <div className={otherColumns.length > 0 ? "grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-1" : "space-y-3"}>
               {supportPages.length === 0 ? (
-                <p className="text-[13px] text-gray-600 italic">No support pages added yet.</p>
+                <p className="text-[13px] col-span-full text-gray-600 italic">No support pages added yet.</p>
               ) : supportPages.map(page => (
                 <Link key={page.slug} href={`/pages/${page.slug}`} className="block text-[14px] text-gray-400 hover:text-white transition-colors">
                   {page.title}
