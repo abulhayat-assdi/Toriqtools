@@ -181,24 +181,14 @@ export default function Header({ logoVersion }: { logoVersion?: number }) {
 
   useEffect(() => {
     const handleCartAdd = (e: any) => {
-      const item = e.detail;
-      if (item?.id) {
-        setCartItems(prev => {
-          const exists = prev.find(i => i.id === item.id);
-          const updated = exists
-            ? prev.map(i => i.id === item.id ? { ...i, quantity: (i.quantity || 1) + 1 } : i)
-            : [...prev, { ...item, quantity: 1 }];
-          localStorage.setItem("cart", JSON.stringify(updated));
-          return updated;
-        });
+      // The sender has already saved the line (with size, colour and quantity), so only read it back.
+      try { setCartItems(JSON.parse(localStorage.getItem("cart") || "[]")); } catch {}
+      if (e.detail?.id) {
         if (!cartOpenRef.current) {
           cartOpenedViaHash.current = true;
           history.pushState({ cartOpen: true }, "", "#cart");
         }
         setCartOpen(true);
-      } else {
-        const saved = localStorage.getItem("cart");
-        if (saved) { try { setCartItems(JSON.parse(saved)); } catch {} }
       }
     };
     const handleCartClear = () => { setCartItems([]); setCartOpen(false); };
