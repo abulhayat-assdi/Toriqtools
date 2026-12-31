@@ -144,9 +144,9 @@ export default function BlockedListPage() {
             style={{
               padding: '8px 16px', borderRadius: 20, fontSize: 13, fontWeight: 500,
               cursor: 'pointer', border: '1px solid', transition: 'all 0.15s', whiteSpace: 'nowrap',
-              background: activeTab === 'phone' ? '#4a9eff' : 'rgba(255,255,255,0.05)',
-              color: activeTab === 'phone' ? '#fff' : 'rgba(255,255,255,0.6)',
-              borderColor: activeTab === 'phone' ? '#4a9eff' : 'rgba(255,255,255,0.1)',
+              background: activeTab === 'phone' ? '#2563eb' : 'rgba(15,23,42,0.05)',
+              color: activeTab === 'phone' ? '#fff' : '#475569',
+              borderColor: activeTab === 'phone' ? '#2563eb' : 'rgba(15,23,42,0.12)',
             }}
           >
             Blocked Phones ({phoneCount})
@@ -159,9 +159,9 @@ export default function BlockedListPage() {
             style={{
               padding: '8px 16px', borderRadius: 20, fontSize: 13, fontWeight: 500,
               cursor: 'pointer', border: '1px solid', transition: 'all 0.15s', whiteSpace: 'nowrap',
-              background: activeTab === 'ip' ? '#4a9eff' : 'rgba(255,255,255,0.05)',
-              color: activeTab === 'ip' ? '#fff' : 'rgba(255,255,255,0.6)',
-              borderColor: activeTab === 'ip' ? '#4a9eff' : 'rgba(255,255,255,0.1)',
+              background: activeTab === 'ip' ? '#2563eb' : 'rgba(15,23,42,0.05)',
+              color: activeTab === 'ip' ? '#fff' : '#475569',
+              borderColor: activeTab === 'ip' ? '#2563eb' : 'rgba(15,23,42,0.12)',
             }}
           >
             Blocked IPs ({ipCount})
@@ -170,7 +170,7 @@ export default function BlockedListPage() {
 
         {/* Search */}
         <div style={{ position: 'relative', width: 260 }}>
-          <Search size={16} color="rgba(255,255,255,0.4)" style={{ position: 'absolute', top: 12, left: 12 }} />
+          <Search size={16} color="#64748b" style={{ position: 'absolute', top: 12, left: 12 }} />
           <input
             className="form-input"
             style={{ paddingLeft: 36, width: '100%', margin: 0, height: 40 }}
@@ -204,17 +204,17 @@ export default function BlockedListPage() {
                   <td data-label={activeTab === 'phone' ? 'Phone Number' : 'IP Address'} style={{ fontWeight: 600 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       {item.type === 'phone' ? (
-                        <Phone size={14} color="#ff4a4a" />
+                        <Phone size={14} color="#dc2626" />
                       ) : (
-                        <Globe size={14} color="#ff4a4a" />
+                        <Globe size={14} color="#dc2626" />
                       )}
                       <span>{item.value}</span>
                     </div>
                   </td>
-                  <td data-label="Block Reason" style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13 }}>
+                  <td data-label="Block Reason" style={{ color: '#334155', fontSize: 13 }}>
                     {item.reason}
                   </td>
-                  <td data-label="Blocked At" style={{ color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>
+                  <td data-label="Blocked At" style={{ color: '#64748b', fontSize: 12 }}>
                     {new Date(item.created_at).toLocaleString('en-US', {
                       month: 'short',
                       day: 'numeric',
@@ -228,7 +228,7 @@ export default function BlockedListPage() {
                     <button
                       style={{
                         background: 'rgba(255,74,74,0.1)',
-                        color: '#ff4a4a',
+                        color: '#dc2626',
                         border: '1px solid rgba(255,74,74,0.2)',
                         padding: '6px 12px',
                         borderRadius: 6,
@@ -259,14 +259,14 @@ export default function BlockedListPage() {
               {activeTab === 'phone' ? 'Block Phone Number' : 'Block IP Address'}
               <button
                 onClick={() => setOpen(false)}
-                style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer' }}
               >
                 <X size={18} />
               </button>
             </div>
             
             {error && (
-              <div style={{ background: 'rgba(255,74,74,0.1)', border: '1px solid rgba(255,74,74,0.2)', padding: '10px 14px', borderRadius: 6, color: '#ff4a4a', fontSize: 13, marginBottom: 16 }}>
+              <div style={{ background: 'rgba(255,74,74,0.1)', border: '1px solid rgba(255,74,74,0.2)', padding: '10px 14px', borderRadius: 6, color: '#dc2626', fontSize: 13, marginBottom: 16 }}>
                 {error}
               </div>
             )}

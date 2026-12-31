@@ -117,11 +117,11 @@ export default function TestimonialsPage() {
               <tr><td colSpan={6} className="empty-state">No customer reviews found.</td></tr>
             ) : items.sort((a, b) => a.display_order - b.display_order).map(t => (
               <tr key={t.id}>
-                <td data-label="Image">{t.image_url ? <img src={t.image_url} alt="" className="thumb" /> : <div className="thumb bg-white/5" />}</td>
+                <td data-label="Image">{t.image_url ? <img src={t.image_url} alt="" className="thumb" /> : <div className="thumb bg-slate-900/5" />}</td>
                 <td data-label="Name" style={{ fontWeight: 600 }}>{t.name}</td>
-                <td data-label="Title" style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)' }}>{t.title}</td>
-                <td data-label="Quote" style={{ fontSize: 12, color: 'rgba(255,255,255,0.55)' }}>&quot;{t.quote}&quot;</td>
-                <td data-label="Order" style={{ color: 'rgba(255,255,255,0.4)', fontSize: 12 }}>#{t.display_order}</td>
+                <td data-label="Title" style={{ fontSize: 12, color: '#334155' }}>{t.title}</td>
+                <td data-label="Quote" style={{ fontSize: 12, color: '#475569' }}>&quot;{t.quote}&quot;</td>
+                <td data-label="Order" style={{ color: '#64748b', fontSize: 12 }}>#{t.display_order}</td>
                 <td data-label="Actions">
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn-edit" onClick={() => openEdit(t)}><Pencil size={13} /></button>
@@ -139,7 +139,7 @@ export default function TestimonialsPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <div className="modal-title">
               {editing ? 'Edit Customer Review' : 'Add Customer Review'}
-              <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer' }}><X size={18} /></button>
+              <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer' }}><X size={18} /></button>
             </div>
             <div className="form-group"><label className="form-label">Name</label><input className="form-input" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
             <div className="form-group"><label className="form-label">Review Title</label><input className="form-input" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>

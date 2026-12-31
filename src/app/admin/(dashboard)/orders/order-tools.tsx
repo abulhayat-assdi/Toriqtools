@@ -89,10 +89,10 @@ export function useCatalog() {
 }
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-  padding: '7px 9px', borderRadius: 6, color: '#fff', fontSize: 13, outline: 'none',
+  width: '100%', background: '#fff', border: '1px solid rgba(15,23,42,0.12)',
+  padding: '7px 9px', borderRadius: 6, color: '#0f172a', fontSize: 13, outline: 'none',
 };
-const labelStyle: React.CSSProperties = { display: 'block', fontSize: 11, color: 'rgba(255,255,255,0.5)', marginBottom: 4 };
+const labelStyle: React.CSSProperties = { display: 'block', fontSize: 11, color: '#475569', marginBottom: 4 };
 
 /** Searchable product list. Calls onPick with the chosen product. */
 export function ProductPicker({ onPick, onClose }: { onPick: (p: CatalogProduct) => void; onClose: () => void }) {
@@ -101,36 +101,36 @@ export function ProductPicker({ onPick, onClose }: { onPick: (p: CatalogProduct)
   const shown = products.filter(p => p.name.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
-    <div style={{ border: '1px solid rgba(74,158,255,0.35)', borderRadius: 10, background: 'rgba(0,0,0,0.25)', padding: 10 }}>
+    <div style={{ border: '1px solid rgba(74,158,255,0.35)', borderRadius: 10, background: 'rgba(15,23,42,0.03)', padding: 10 }}>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
         <div style={{ position: 'relative', flex: 1 }}>
-          <Search size={14} color="rgba(255,255,255,0.4)" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)' }} />
+          <Search size={14} color="#64748b" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)' }} />
           <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="প্রোডাক্ট খুঁজুন..." style={{ ...inputStyle, paddingLeft: 30 }} />
         </div>
-        <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer', padding: 4 }} aria-label="Close">
+        <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer', padding: 4 }} aria-label="Close">
           <X size={18} />
         </button>
       </div>
       <div style={{ maxHeight: 260, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
         {loading ? (
-          <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', padding: 8 }}>লোড হচ্ছে...</p>
+          <p style={{ fontSize: 12, color: '#475569', padding: 8 }}>লোড হচ্ছে...</p>
         ) : shown.length === 0 ? (
-          <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', padding: 8 }}>কোনো প্রোডাক্ট পাওয়া যায়নি</p>
+          <p style={{ fontSize: 12, color: '#475569', padding: 8 }}>কোনো প্রোডাক্ট পাওয়া যায়নি</p>
         ) : shown.map(p => (
           <button
             key={p.id}
             type="button"
             onClick={() => onPick(p)}
-            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 6, borderRadius: 6, border: 'none', background: 'rgba(255,255,255,0.03)', cursor: 'pointer', textAlign: 'left', color: '#fff' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 6, borderRadius: 6, border: 'none', background: 'rgba(15,23,42,0.03)', cursor: 'pointer', textAlign: 'left', color: '#0f172a' }}
             onMouseEnter={e => (e.currentTarget.style.background = 'rgba(74,158,255,0.15)')}
-            onMouseLeave={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.03)')}
+            onMouseLeave={e => (e.currentTarget.style.background = 'rgba(15,23,42,0.03)')}
           >
             <Thumb src={p.media_urls[0]} size={36} />
             <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>
               {p.name}
-              {!p.is_available && <span style={{ marginLeft: 6, fontSize: 10, color: '#ff4a4a', fontWeight: 700 }}>স্টক আউট</span>}
+              {!p.is_available && <span style={{ marginLeft: 6, fontSize: 10, color: '#dc2626', fontWeight: 700 }}>স্টক আউট</span>}
             </span>
-            <span style={{ fontSize: 12, color: '#4a9eff', fontWeight: 700 }}>{fmtTk(parsePrice(p.price))}</span>
+            <span style={{ fontSize: 12, color: '#2563eb', fontWeight: 700 }}>{fmtTk(parsePrice(p.price))}</span>
           </button>
         ))}
       </div>
@@ -140,8 +140,8 @@ export function ProductPicker({ onPick, onClose }: { onPick: (p: CatalogProduct)
 
 function Thumb({ src, size }: { src?: string; size: number }) {
   return (
-    <div style={{ width: size, height: size, borderRadius: 6, background: 'rgba(255,255,255,0.1)', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      {src ? <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <ShoppingBag size={size / 2.5} color="rgba(255,255,255,0.3)" />}
+    <div style={{ width: size, height: size, borderRadius: 6, background: 'rgba(15,23,42,0.1)', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      {src ? <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <ShoppingBag size={size / 2.5} color="#64748b" />}
     </div>
   );
 }
@@ -160,20 +160,20 @@ export function LineEditor({ line, product, onChange, onRemove, canRemove }: {
   const sizeInList = !line.size || sizes.some(s => s.size === line.size);
 
   return (
-    <div style={{ background: line.id ? 'rgba(255,255,255,0.03)' : 'rgba(74,158,255,0.06)', borderRadius: 10, border: `1px solid ${line.id ? 'rgba(255,255,255,0.07)' : 'rgba(74,158,255,0.3)'}`, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div style={{ background: line.id ? 'rgba(15,23,42,0.03)' : 'rgba(74,158,255,0.06)', borderRadius: 10, border: `1px solid ${line.id ? 'rgba(15,23,42,0.08)' : 'rgba(74,158,255,0.3)'}`, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <Thumb src={line.image_url} size={40} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontWeight: 600, fontSize: 14, color: '#fff', margin: 0 }}>{line.product_name}</p>
-          {!line.id && <span style={{ fontSize: 10, color: '#4a9eff', fontWeight: 700 }}>নতুন যোগ করা</span>}
+          <p style={{ fontWeight: 600, fontSize: 14, color: '#0f172a', margin: 0 }}>{line.product_name}</p>
+          {!line.id && <span style={{ fontSize: 10, color: '#2563eb', fontWeight: 700 }}>নতুন যোগ করা</span>}
         </div>
-        <p style={{ fontWeight: 700, fontSize: 14, color: '#fff', margin: 0 }}>{fmtTk(line.price * line.quantity)}</p>
+        <p style={{ fontWeight: 700, fontSize: 14, color: '#0f172a', margin: 0 }}>{fmtTk(line.price * line.quantity)}</p>
         <button
           type="button"
           onClick={onRemove}
           disabled={!canRemove}
           title={canRemove ? 'প্রোডাক্টটি বাদ দিন' : 'অর্ডারে অন্তত একটি প্রোডাক্ট থাকতে হবে'}
-          style={{ background: 'rgba(255,74,74,0.1)', border: '1px solid rgba(255,74,74,0.3)', color: '#ff4a4a', borderRadius: 6, padding: 6, cursor: canRemove ? 'pointer' : 'not-allowed', opacity: canRemove ? 1 : 0.4, display: 'flex' }}
+          style={{ background: 'rgba(255,74,74,0.1)', border: '1px solid rgba(255,74,74,0.3)', color: '#dc2626', borderRadius: 6, padding: 6, cursor: canRemove ? 'pointer' : 'not-allowed', opacity: canRemove ? 1 : 0.4, display: 'flex' }}
         >
           <Trash2 size={14} />
         </button>
@@ -187,10 +187,10 @@ export function LineEditor({ line, product, onChange, onRemove, canRemove }: {
               const size = e.target.value;
               onChange({ size, price: parsePrice(priceForSize(product!.price, sizes, size)) });
             }} style={{ ...inputStyle, appearance: 'auto' }}>
-              <option value="" style={{ background: '#1a1a2e' }}>—</option>
-              {!sizeInList && <option value={line.size} style={{ background: '#1a1a2e' }}>{line.size}</option>}
+              <option value="" style={{ background: '#fff' }}>—</option>
+              {!sizeInList && <option value={line.size} style={{ background: '#fff' }}>{line.size}</option>}
               {sizes.map(s => (
-                <option key={s.size} value={s.size} style={{ background: '#1a1a2e' }}>
+                <option key={s.size} value={s.size} style={{ background: '#fff' }}>
                   {s.size}{s.available ? '' : ' (স্টক আউট)'}
                 </option>
               ))}
@@ -232,7 +232,7 @@ export function LineEditor({ line, product, onChange, onRemove, canRemove }: {
                   type="button"
                   onClick={() => onChange({ color: active ? '' : c })}
                   title={isImg ? 'Color' : c}
-                  style={{ width: 34, height: 34, borderRadius: 6, padding: 0, cursor: 'pointer', overflow: 'hidden', border: active ? '2px solid #4a9eff' : '2px solid rgba(255,255,255,0.15)', background: isImg ? 'transparent' : c, boxShadow: active ? '0 0 0 2px rgba(74,158,255,0.35)' : 'none' }}
+                  style={{ width: 34, height: 34, borderRadius: 6, padding: 0, cursor: 'pointer', overflow: 'hidden', border: active ? '2px solid #2563eb' : '2px solid rgba(15,23,42,0.18)', background: isImg ? 'transparent' : c, boxShadow: active ? '0 0 0 2px rgba(74,158,255,0.35)' : 'none' }}
                 >
                   {isImg && <img src={c} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                 </button>
@@ -246,7 +246,7 @@ export function LineEditor({ line, product, onChange, onRemove, canRemove }: {
 }
 
 const stepBtn: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#fff',
+  background: 'rgba(15,23,42,0.08)', border: '1px solid rgba(15,23,42,0.14)', color: '#0f172a',
   borderRadius: 6, width: 30, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0,
 };
 
@@ -286,7 +286,7 @@ export function LinesEditor({ lines, setLines, onRemoveSaved }: {
         <button
           type="button"
           onClick={() => setPicking(true)}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px', borderRadius: 8, border: '1px dashed rgba(74,158,255,0.5)', background: 'rgba(74,158,255,0.06)', color: '#4a9eff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px', borderRadius: 8, border: '1px dashed rgba(74,158,255,0.5)', background: 'rgba(74,158,255,0.06)', color: '#2563eb', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
         >
           <Plus size={15} /> প্রোডাক্ট যোগ করুন
         </button>
@@ -343,12 +343,12 @@ export function ManualOrderModal({ onClose, onCreated }: { onClose: () => void; 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-box manual-order-box" style={{ maxWidth: 760, padding: 0 }} onClick={e => e.stopPropagation()}>
-        <div style={{ padding: '18px 24px', borderBottom: '1px solid rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.2)' }}>
+        <div style={{ padding: '18px 24px', borderBottom: '1px solid rgba(15,23,42,0.12)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(15,23,42,0.03)' }}>
           <div>
-            <h2 style={{ fontSize: 18, fontWeight: 600, color: '#fff', margin: 0 }}>নতুন ম্যানুয়াল অর্ডার</h2>
-            <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', margin: '4px 0 0' }}>Messenger / WhatsApp / ফোনে পাওয়া অর্ডার এন্ট্রি দিন</p>
+            <h2 style={{ fontSize: 18, fontWeight: 600, color: '#0f172a', margin: 0 }}>নতুন ম্যানুয়াল অর্ডার</h2>
+            <p style={{ fontSize: 12, color: '#475569', margin: '4px 0 0' }}>Messenger / WhatsApp / ফোনে পাওয়া অর্ডার এন্ট্রি দিন</p>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer' }} aria-label="Close"><X size={20} /></button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer' }} aria-label="Close"><X size={20} /></button>
         </div>
 
         <div className="manual-order-grid" style={{ padding: 24, display: 'grid', gridTemplateColumns: '1fr 260px', gap: 24 }}>
@@ -379,7 +379,7 @@ export function ManualOrderModal({ onClose, onCreated }: { onClose: () => void; 
 
           <div>
             <h3 style={sectionTitle}>অর্ডার সামারি</h3>
-            <div style={{ background: 'rgba(255,255,255,0.03)', padding: 16, borderRadius: 8, border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ background: 'rgba(15,23,42,0.03)', padding: 16, borderRadius: 8, border: '1px solid rgba(15,23,42,0.06)', display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
                 <label style={labelStyle}>ডেলিভারি এরিয়া</label>
                 <div style={{ display: 'flex', gap: 6 }}>
@@ -388,14 +388,14 @@ export function ManualOrderModal({ onClose, onCreated }: { onClose: () => void; 
                       key={z}
                       type="button"
                       onClick={() => { setZone(z); setShipping(fee); }}
-                      style={{ flex: 1, padding: '7px 4px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: '1px solid', background: zone === z ? '#4a9eff' : 'rgba(255,255,255,0.05)', color: zone === z ? '#fff' : 'rgba(255,255,255,0.6)', borderColor: zone === z ? '#4a9eff' : 'rgba(255,255,255,0.1)' }}
+                      style={{ flex: 1, padding: '7px 4px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: '1px solid', background: zone === z ? '#2563eb' : 'rgba(15,23,42,0.05)', color: zone === z ? '#fff' : '#475569', borderColor: zone === z ? '#2563eb' : 'rgba(15,23,42,0.12)' }}
                     >
                       {label}
                     </button>
                   ))}
                 </div>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#334155' }}>
                 <span>Subtotal</span><span>{fmtTk(subtotal)}</span>
               </div>
               <div>
@@ -406,16 +406,16 @@ export function ManualOrderModal({ onClose, onCreated }: { onClose: () => void; 
                 <label style={labelStyle}>Discount (৳)</label>
                 <input type="number" min="0" value={discount} onChange={e => setDiscount(parseFloat(e.target.value) || 0)} style={inputStyle} />
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.1)', fontSize: 16, fontWeight: 700, color: '#fff' }}>
-                <span>Total</span><span style={{ color: '#4a9eff' }}>{fmtTk(total)}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 12, borderTop: '1px solid rgba(15,23,42,0.12)', fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
+                <span>Total</span><span style={{ color: '#2563eb' }}>{fmtTk(total)}</span>
               </div>
-              <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', margin: 0 }}>পেমেন্ট: Cash on Delivery</p>
+              <p style={{ fontSize: 11, color: '#64748b', margin: 0 }}>পেমেন্ট: Cash on Delivery</p>
             </div>
 
             <button
               onClick={submit}
               disabled={saving}
-              style={{ marginTop: 16, width: '100%', background: 'linear-gradient(135deg, #4a9eff 0%, #2563eb 100%)', color: '#fff', border: 'none', padding: '12px', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer', opacity: saving ? 0.6 : 1 }}
+              style={{ marginTop: 16, width: '100%', background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', color: '#fff', border: 'none', padding: '12px', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer', opacity: saving ? 0.6 : 1 }}
             >
               {saving ? 'সেভ হচ্ছে...' : 'অর্ডার তৈরি করুন'}
             </button>
@@ -431,4 +431,4 @@ export function ManualOrderModal({ onClose, onCreated }: { onClose: () => void; 
   );
 }
 
-const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: 1, margin: '0 0 12px' };
+const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: '#334155', textTransform: 'uppercase', letterSpacing: 1, margin: '0 0 12px' };

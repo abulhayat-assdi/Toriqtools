@@ -87,9 +87,9 @@ export default function RichTextEditor({ value, onChange, placeholder, minHeight
       title={title}
       onClick={onClick}
       style={{
-        background: active ? 'rgba(74,158,255,0.25)' : 'rgba(255,255,255,0.06)',
-        border: active ? '1px solid rgba(74,158,255,0.5)' : '1px solid rgba(255,255,255,0.1)',
-        color: active ? '#4a9eff' : 'rgba(255,255,255,0.75)',
+        background: active ? 'rgba(74,158,255,0.25)' : 'rgba(15,23,42,0.06)',
+        border: active ? '1px solid rgba(74,158,255,0.5)' : '1px solid rgba(15,23,42,0.12)',
+        color: active ? '#2563eb' : '#334155',
         borderRadius: 5,
         padding: '4px 8px',
         cursor: 'pointer',
@@ -106,12 +106,12 @@ export default function RichTextEditor({ value, onChange, placeholder, minHeight
     </button>
   );
 
-  const sep = () => <div style={{ width: 1, background: 'rgba(255,255,255,0.1)', margin: '0 2px', alignSelf: 'stretch' }} />;
+  const sep = () => <div style={{ width: 1, background: 'rgba(15,23,42,0.1)', margin: '0 2px', alignSelf: 'stretch' }} />;
 
   return (
-    <div style={{ border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, overflow: 'hidden', background: 'rgba(255,255,255,0.04)' }}>
+    <div style={{ border: '1px solid rgba(15,23,42,0.14)', borderRadius: 8, overflow: 'hidden', background: 'rgba(15,23,42,0.04)' }}>
       {/* Toolbar */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, padding: '8px 10px', borderBottom: '1px solid rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.2)' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, padding: '8px 10px', borderBottom: '1px solid rgba(15,23,42,0.1)', background: 'rgba(15,23,42,0.03)' }}>
 
         {/* Headings */}
         {btn(editor.isActive('heading', { level: 1 }), () => editor.chain().focus().toggleHeading({ level: 1 }).run(), 'Heading 1', <span style={{ fontSize: 12 }}>H1</span>)}
@@ -149,8 +149,8 @@ export default function RichTextEditor({ value, onChange, placeholder, minHeight
 
         {/* Text Color */}
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <label title="Text Color" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 3, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 5, padding: '4px 7px', fontSize: 12, color: 'rgba(255,255,255,0.75)', fontWeight: 600 }}>
-            <span style={{ borderBottom: `2px solid ${editor.getAttributes('textStyle').color || 'rgba(255,255,255,0.5)'}`, paddingBottom: 1 }}>A</span>
+          <label title="Text Color" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 3, background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(15,23,42,0.12)', borderRadius: 5, padding: '4px 7px', fontSize: 12, color: '#334155', fontWeight: 600 }}>
+            <span style={{ borderBottom: `2px solid ${editor.getAttributes('textStyle').color || 'rgba(15,23,42,0.3)'}`, paddingBottom: 1 }}>A</span>
             <select
               title="Text Color"
               style={{ opacity: 0, position: 'absolute', inset: 0, cursor: 'pointer', width: '100%' }}
@@ -164,7 +164,7 @@ export default function RichTextEditor({ value, onChange, placeholder, minHeight
               }}
             >
               {TEXT_COLORS.map(c => (
-                <option key={c.value} value={c.value} style={{ background: '#1a1a2e', color: '#fff' }}>{c.label}</option>
+                <option key={c.value} value={c.value} style={{ background: '#fff', color: '#0f172a' }}>{c.label}</option>
               ))}
             </select>
             <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M5 7L1 3h8z"/></svg>
@@ -173,7 +173,7 @@ export default function RichTextEditor({ value, onChange, placeholder, minHeight
 
         {/* Highlight Color */}
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <label title="Highlight Color" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 3, background: editor.isActive('highlight') ? 'rgba(74,158,255,0.25)' : 'rgba(255,255,255,0.06)', border: editor.isActive('highlight') ? '1px solid rgba(74,158,255,0.5)' : '1px solid rgba(255,255,255,0.1)', borderRadius: 5, padding: '4px 7px', fontSize: 12, color: 'rgba(255,255,255,0.75)', fontWeight: 600 }}>
+          <label title="Highlight Color" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 3, background: editor.isActive('highlight') ? 'rgba(74,158,255,0.25)' : 'rgba(15,23,42,0.06)', border: editor.isActive('highlight') ? '1px solid rgba(74,158,255,0.5)' : '1px solid rgba(15,23,42,0.12)', borderRadius: 5, padding: '4px 7px', fontSize: 12, color: '#334155', fontWeight: 600 }}>
             <span style={{ background: '#fff176', color: '#000', padding: '0 2px', borderRadius: 2 }}>H</span>
             <select
               title="Highlight Color"
@@ -188,7 +188,7 @@ export default function RichTextEditor({ value, onChange, placeholder, minHeight
               }}
             >
               {HIGHLIGHT_COLORS.map(c => (
-                <option key={c.value} value={c.value} style={{ background: '#1a1a2e', color: '#fff' }}>{c.label}</option>
+                <option key={c.value} value={c.value} style={{ background: '#fff', color: '#0f172a' }}>{c.label}</option>
               ))}
             </select>
             <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M5 7L1 3h8z"/></svg>
@@ -209,7 +209,7 @@ export default function RichTextEditor({ value, onChange, placeholder, minHeight
         .rich-editor-content {
           min-height: ${minHeight}px;
           padding: 12px 14px;
-          color: rgba(255,255,255,0.85);
+          color: #334155;
           font-size: 14px;
           line-height: 1.7;
           outline: none;
@@ -226,13 +226,13 @@ export default function RichTextEditor({ value, onChange, placeholder, minHeight
         .rich-editor-content em { font-style: italic; }
         .rich-editor-content s { text-decoration: line-through; }
         .rich-editor-content mark { padding: 1px 2px; border-radius: 2px; }
-        .rich-editor-content blockquote { border-left: 3px solid rgba(255,255,255,0.2); padding-left: 12px; margin: 8px 0; color: rgba(255,255,255,0.5); font-style: italic; }
-        .rich-editor-content a { color: #4a9eff; text-decoration: underline; }
+        .rich-editor-content blockquote { border-left: 3px solid rgba(15,23,42,0.2); padding-left: 12px; margin: 8px 0; color: #475569; font-style: italic; }
+        .rich-editor-content a { color: #2563eb; text-decoration: underline; }
         .ProseMirror:focus { outline: none; }
         .ProseMirror p.is-empty:first-child::before {
           content: attr(data-placeholder);
           float: left;
-          color: rgba(255,255,255,0.25);
+          color: #64748b;
           pointer-events: none;
           height: 0;
         }

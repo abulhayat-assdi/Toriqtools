@@ -155,16 +155,16 @@ export default function AdminCouponsPage() {
       </div>
 
       {saved && (
-        <div style={{ background: "rgba(74,222,128,0.12)", border: "1px solid rgba(74,222,128,0.3)", borderRadius: 10, padding: "12px 16px", marginBottom: 20, color: "#4ade80", fontSize: 14 }}>
+        <div style={{ background: "rgba(74,222,128,0.12)", border: "1px solid rgba(74,222,128,0.3)", borderRadius: 10, padding: "12px 16px", marginBottom: 20, color: "#15803d", fontSize: 14 }}>
           ✓ Coupon saved successfully!
         </div>
       )}
 
       {/* Add Coupon Modal */}
       {showForm && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-          <div style={{ background: "#1a1f2e", borderRadius: 16, padding: 28, width: "100%", maxWidth: 520, border: "1px solid rgba(255,255,255,0.1)", maxHeight: "90vh", overflowY: "auto" }}>
-            <h2 style={{ fontSize: 18, fontWeight: 700, color: "#fff", marginBottom: 24 }}>New Coupon Code</h2>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.45)", zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+          <div style={{ background: "#1a1f2e", borderRadius: 16, padding: 28, width: "100%", maxWidth: 520, border: "1px solid rgba(15,23,42,0.12)", maxHeight: "90vh", overflowY: "auto" }}>
+            <h2 style={{ fontSize: 18, fontWeight: 700, color: "#0f172a", marginBottom: 24 }}>New Coupon Code</h2>
 
             <div className="form-group">
               <label className="form-label">Coupon Code *</label>
@@ -174,8 +174,8 @@ export default function AdminCouponsPage() {
                 value={form.code}
                 onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })}
               />
-              {errors.code && <p style={{ color: "#f87171", fontSize: 12, marginTop: 4 }}>{errors.code}</p>}
-              <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 12, marginTop: 4 }}>Uppercase letters, digits, _ and - only.</p>
+              {errors.code && <p style={{ color: "#dc2626", fontSize: 12, marginTop: 4 }}>{errors.code}</p>}
+              <p style={{ color: "#64748b", fontSize: 12, marginTop: 4 }}>Uppercase letters, digits, _ and - only.</p>
             </div>
 
             <div className="form-group">
@@ -188,9 +188,9 @@ export default function AdminCouponsPage() {
                     onClick={() => setForm({ ...form, type: t })}
                     style={{
                       flex: 1, padding: "10px 0", borderRadius: 8, border: "1px solid",
-                      borderColor: form.type === t ? "#4a9eff" : "rgba(255,255,255,0.1)",
+                      borderColor: form.type === t ? "#2563eb" : "rgba(15,23,42,0.12)",
                       background: form.type === t ? "rgba(74,158,255,0.15)" : "transparent",
-                      color: form.type === t ? "#4a9eff" : "rgba(255,255,255,0.5)",
+                      color: form.type === t ? "#2563eb" : "#475569",
                       fontWeight: 600, fontSize: 13, cursor: "pointer",
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                     }}
@@ -213,7 +213,7 @@ export default function AdminCouponsPage() {
                 value={form.value}
                 onChange={e => setForm({ ...form, value: parseFloat(e.target.value) || 0 })}
               />
-              {errors.value && <p style={{ color: "#f87171", fontSize: 12, marginTop: 4 }}>{errors.value}</p>}
+              {errors.value && <p style={{ color: "#dc2626", fontSize: 12, marginTop: 4 }}>{errors.value}</p>}
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
@@ -259,7 +259,7 @@ export default function AdminCouponsPage() {
               <button
                 type="button"
                 onClick={() => { setShowForm(false); setErrors({}); setForm(emptyForm()); }}
-                style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", background: "transparent", color: "rgba(255,255,255,0.6)", cursor: "pointer", fontSize: 14 }}
+                style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(15,23,42,0.18)", background: "transparent", color: "#475569", cursor: "pointer", fontSize: 14 }}
               >
                 Cancel
               </button>
@@ -270,7 +270,7 @@ export default function AdminCouponsPage() {
 
       {/* Coupons Table */}
       {coupons.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "60px 0", color: "rgba(255,255,255,0.35)" }}>
+        <div style={{ textAlign: "center", padding: "60px 0", color: "#64748b" }}>
           <Tag size={40} style={{ margin: "0 auto 12px", opacity: 0.4 }} />
           <p style={{ fontSize: 16, fontWeight: 600 }}>No coupons yet</p>
           <p style={{ fontSize: 13, marginTop: 4 }}>Create your first coupon to offer discounts to customers.</p>
@@ -279,9 +279,9 @@ export default function AdminCouponsPage() {
         <div className="section-card" style={{ overflow: "hidden", padding: 0 }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
-              <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+              <tr style={{ borderBottom: "1px solid rgba(15,23,42,0.1)" }}>
                 {["Code", "Type", "Value", "Min Order", "Uses", "Expires", "Status", "Actions"].map(h => (
-                  <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{h}</th>
+                  <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em" }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -290,34 +290,34 @@ export default function AdminCouponsPage() {
                 const isExpired = c.expires_at && new Date(c.expires_at) < new Date();
                 const isExhausted = c.used_count >= c.max_uses;
                 return (
-                  <tr key={c.id} style={{ borderBottom: i < coupons.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none", background: i % 2 === 0 ? "transparent" : "rgba(255,255,255,0.02)" }}>
+                  <tr key={c.id} style={{ borderBottom: i < coupons.length - 1 ? "1px solid rgba(15,23,42,0.06)" : "none", background: i % 2 === 0 ? "transparent" : "rgba(15,23,42,0.02)" }}>
                     <td style={{ padding: "12px 16px" }}>
-                      <span style={{ fontFamily: "monospace", fontWeight: 700, color: "#4a9eff", fontSize: 14, background: "rgba(74,158,255,0.1)", padding: "2px 8px", borderRadius: 6 }}>{c.code}</span>
+                      <span style={{ fontFamily: "monospace", fontWeight: 700, color: "#2563eb", fontSize: 14, background: "rgba(74,158,255,0.1)", padding: "2px 8px", borderRadius: 6 }}>{c.code}</span>
                     </td>
-                    <td style={{ padding: "12px 16px", color: "rgba(255,255,255,0.6)", fontSize: 13 }}>
+                    <td style={{ padding: "12px 16px", color: "#475569", fontSize: 13 }}>
                       {c.type === "percent" ? <Percent size={13} style={{ display: "inline", marginRight: 4 }} /> : <DollarSign size={13} style={{ display: "inline", marginRight: 4 }} />}
                       {c.type === "percent" ? "Percent" : "Fixed"}
                     </td>
-                    <td style={{ padding: "12px 16px", color: "#4ade80", fontWeight: 700, fontSize: 14 }}>
+                    <td style={{ padding: "12px 16px", color: "#15803d", fontWeight: 700, fontSize: 14 }}>
                       {c.type === "percent" ? `${c.value}%` : `৳${c.value}`}
                     </td>
-                    <td style={{ padding: "12px 16px", color: "rgba(255,255,255,0.6)", fontSize: 13 }}>{c.min_order && Number(c.min_order) > 0 ? `৳${Number(c.min_order)}` : "None"}</td>
+                    <td style={{ padding: "12px 16px", color: "#475569", fontSize: 13 }}>{c.min_order && Number(c.min_order) > 0 ? `৳${Number(c.min_order)}` : "None"}</td>
                     <td style={{ padding: "12px 16px", fontSize: 13 }}>
-                      <span style={{ color: isExhausted ? "#f87171" : "rgba(255,255,255,0.6)" }}>{c.used_count}/{c.max_uses}</span>
+                      <span style={{ color: isExhausted ? "#dc2626" : "#475569" }}>{c.used_count}/{c.max_uses}</span>
                     </td>
-                    <td style={{ padding: "12px 16px", fontSize: 13, color: isExpired ? "#f87171" : "rgba(255,255,255,0.6)" }}>
+                    <td style={{ padding: "12px 16px", fontSize: 13, color: isExpired ? "#dc2626" : "#475569" }}>
                       {c.expires_at ? new Date(c.expires_at).toLocaleDateString("en-BD") : "No expiry"}
                     </td>
                     <td style={{ padding: "12px 16px" }}>
                       <button onClick={() => toggleActive(c)} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
                         {c.is_active && !isExpired && !isExhausted
-                          ? <><ToggleRight size={22} color="#4ade80" /><span style={{ fontSize: 12, color: "#4ade80" }}>Active</span></>
-                          : <><ToggleLeft size={22} color="#f87171" /><span style={{ fontSize: 12, color: "#f87171" }}>{isExpired ? "Expired" : isExhausted ? "Exhausted" : "Inactive"}</span></>
+                          ? <><ToggleRight size={22} color="#15803d" /><span style={{ fontSize: 12, color: "#15803d" }}>Active</span></>
+                          : <><ToggleLeft size={22} color="#dc2626" /><span style={{ fontSize: 12, color: "#dc2626" }}>{isExpired ? "Expired" : isExhausted ? "Exhausted" : "Inactive"}</span></>
                         }
                       </button>
                     </td>
                     <td style={{ padding: "12px 16px" }}>
-                      <button onClick={() => deleteCoupon(c.id)} style={{ background: "rgba(239,68,68,0.1)", border: "none", borderRadius: 6, padding: "6px 8px", cursor: "pointer", color: "#f87171" }}>
+                      <button onClick={() => deleteCoupon(c.id)} style={{ background: "rgba(239,68,68,0.1)", border: "none", borderRadius: 6, padding: "6px 8px", cursor: "pointer", color: "#dc2626" }}>
                         <Trash2 size={14} />
                       </button>
                     </td>

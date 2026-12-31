@@ -72,7 +72,7 @@ export default function FooterPage() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 200, gap: 10, color: 'rgba(255,255,255,0.5)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 200, gap: 10, color: '#475569' }}>
         <Loader2 size={20} className="spin" /> Loading footer config...
         <style>{`.spin { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }`}</style>
       </div>
@@ -111,7 +111,7 @@ export default function FooterPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {col.links.map((link, i) => (
                   <div key={i} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                    <GripVertical size={14} color="rgba(255,255,255,0.2)" />
+                    <GripVertical size={14} color="#64748b" />
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
                       <input
                         className="form-input"
@@ -121,7 +121,7 @@ export default function FooterPage() {
                         placeholder="Link label"
                       />
                       {link.label && (
-                        <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', paddingLeft: 4 }}>
+                        <span style={{ fontSize: 10, color: '#64748b', paddingLeft: 4 }}>
                           → /pages/{toSlug(link.label)}
                         </span>
                       )}

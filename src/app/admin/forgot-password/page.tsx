@@ -47,7 +47,7 @@ export default function AdminForgotPasswordPage() {
           </div>
           <h1 className="login-title">Check your email</h1>
           <p className="login-sub" style={{ marginBottom: 24 }}>
-            If an admin account exists for <strong style={{ color: '#fff' }}>{email}</strong>, a reset link has been sent. Check your inbox and spam folder.
+            If an admin account exists for <strong style={{ color: '#0f172a' }}>{email}</strong>, a reset link has been sent. Check your inbox and spam folder.
           </p>
           <p style={{ fontSize: 13, color: '#64748b', marginBottom: 28 }}>The link expires in 1 hour.</p>
           <Link href="/admin/login" style={{ color: '#3b82f6', fontSize: 14, textDecoration: 'underline' }}>

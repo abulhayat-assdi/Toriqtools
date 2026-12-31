@@ -31,12 +31,12 @@ function SignatureUpload({ value, onChange }: { value: string; onChange: (url: s
 
   return (
     <label className="flex items-center gap-3 cursor-pointer">
-      <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-gold/10 border border-brand-gold/30 text-brand-gold text-sm font-medium hover:bg-brand-gold/20 transition-all">
+      <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-gold/10 border border-brand-gold/30 text-[#b91c1c] text-sm font-medium hover:bg-brand-gold/20 transition-all">
         {uploading ? <Loader2 size={16} className="animate-spin" /> : <UploadCloud size={16} />}
         {uploading ? 'Uploading...' : 'Upload Signature Image'}
       </div>
       <input type="file" accept="image/*" className="hidden" onChange={handleFile} disabled={uploading} />
-      {value && <span className="text-xs text-green-400">✓ Uploaded</span>}
+      {value && <span className="text-xs text-green-700">✓ Uploaded</span>}
     </label>
   );
 }
@@ -134,7 +134,7 @@ export default function BrandStoryPage() {
 
         <div className="form-group">
           <label className="form-label">Founder Signature (Image)</label>
-          <div className="flex items-center gap-4 bg-[#0f111a] p-4 rounded-xl border border-white/5">
+          <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
             {form.founder_signature && (
               <img src={form.founder_signature} alt="signature" className="h-16 object-contain bg-white rounded p-1" />
             )}

@@ -73,8 +73,8 @@ export default function AdminLoginPage() {
           <div style={{ display: 'flex', justifyContent: 'center', padding: '32px 0' }}>
             <div style={{
               width: 36, height: 36,
-              border: '3px solid rgba(255,255,255,0.2)',
-              borderTop: '3px solid #fff',
+              border: '3px solid rgba(15,23,42,0.24)',
+              borderTop: '3px solid #2563eb',
               borderRadius: '50%',
               animation: 'spin 0.8s linear infinite',
             }} />

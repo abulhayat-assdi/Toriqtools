@@ -99,7 +99,7 @@ export default function HeroBannerPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64 text-gray-400">
+      <div className="flex items-center justify-center h-64 text-slate-600">
         <Loader2 className="animate-spin mr-2" /> Loading home configuration...
       </div>
     );
@@ -182,7 +182,7 @@ export default function HeroBannerPage() {
           <p className="page-subtitle">Manage the homepage hero banner image.</p>
         </div>
         <div className="flex items-center gap-3">
-          {saving && <span className="text-xs text-gray-400 flex items-center gap-1"><Loader2 size={12} className="animate-spin"/> Saving...</span>}
+          {saving && <span className="text-xs text-slate-600 flex items-center gap-1"><Loader2 size={12} className="animate-spin"/> Saving...</span>}
           <button className="btn-primary-admin" onClick={openNew}><Plus size={15} /> Add Banner</button>
         </div>
       </div>
@@ -217,7 +217,7 @@ export default function HeroBannerPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <div className="modal-title">
               {editing ? 'Edit Banner' : 'Add Banner'}
-              <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer' }}><X size={18} /></button>
+              <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer' }}><X size={18} /></button>
             </div>
             <ImageUpload
               label="Banner Image"
@@ -295,10 +295,10 @@ function SiteAssetUploader({
   return (
     <div className="section-card" style={{ margin: 0 }}>
       <p className="form-label" style={{ fontSize: 14, marginBottom: 4 }}>{title}</p>
-      <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', marginBottom: 14 }}>{description}</p>
+      <p style={{ fontSize: 12, color: '#64748b', marginBottom: 14 }}>{description}</p>
 
       <div
-        style={{ width: previewBox.width, height: previewBox.height, maxWidth: '100%', borderRadius: 10, border: '1px dashed rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 10, cursor: 'pointer' }}
+        style={{ width: previewBox.width, height: previewBox.height, maxWidth: '100%', borderRadius: 10, border: '1px dashed rgba(15,23,42,0.24)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 10, cursor: 'pointer' }}
         onClick={() => inputRef.current?.click()}
         onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) handleFile(f); }}
         onDragOver={e => e.preventDefault()}
@@ -315,7 +315,7 @@ function SiteAssetUploader({
           }}
         />
       </div>
-      {useFallback && <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 6 }}>আলাদা আইকন আপলোড করা হয়নি — এখন লোগোটাই আইকন হিসেবে ব্যবহার হচ্ছে।</p>}
+      {useFallback && <p style={{ fontSize: 11, color: '#64748b', marginTop: 6 }}>আলাদা আইকন আপলোড করা হয়নি — এখন লোগোটাই আইকন হিসেবে ব্যবহার হচ্ছে।</p>}
 
       <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <button
@@ -327,10 +327,10 @@ function SiteAssetUploader({
           {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
           {uploading ? 'Uploading…' : saved ? '✓ Updated!' : 'Upload New'}
         </button>
-        <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>PNG, SVG, WEBP · max {maxMB} MB</span>
+        <span style={{ fontSize: 11, color: '#64748b' }}>PNG, SVG, WEBP · max {maxMB} MB</span>
       </div>
-      {error && <p style={{ fontSize: 12, color: '#ff6b6b', marginTop: 8 }}>{error}</p>}
-      {saved && <p style={{ fontSize: 12, color: '#3ecf8e', marginTop: 8 }}>{successText}</p>}
+      {error && <p style={{ fontSize: 12, color: '#dc2626', marginTop: 8 }}>{error}</p>}
+      {saved && <p style={{ fontSize: 12, color: '#15803d', marginTop: 8 }}>{successText}</p>}
 
       <input
         ref={inputRef}

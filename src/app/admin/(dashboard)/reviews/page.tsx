@@ -24,13 +24,13 @@ export default async function AdminReviewsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 border-b border-white/10 pb-5">
-        <div className="bg-[#151828] p-3 rounded-xl border border-white/10">
+      <div className="flex items-center gap-3 border-b border-slate-200 pb-5">
+        <div className="bg-white p-3 rounded-xl border border-slate-200">
           <MessageSquare className="text-[#eb1c24]" size={24} />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Customer Reviews</h1>
-          <p className="text-sm text-gray-400 mt-1">Manage and moderate product reviews</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Customer Reviews</h1>
+          <p className="text-sm text-slate-600 mt-1">Manage and moderate product reviews</p>
         </div>
       </div>
       <ReviewsManager initialReviews={groupedReviews} />

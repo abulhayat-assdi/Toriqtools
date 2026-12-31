@@ -203,7 +203,7 @@ export default function ProductsPage() {
       <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
         {['All', ...cats, 'Featured'].map(f => (
           <button key={f} onClick={() => setFilter(f)}
-            style={{ padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 500, cursor: 'pointer', border: '1px solid', transition: 'all 0.15s', background: filter === f ? '#4a9eff' : 'rgba(255,255,255,0.05)', color: filter === f ? '#fff' : 'rgba(255,255,255,0.6)', borderColor: filter === f ? '#4a9eff' : 'rgba(255,255,255,0.1)' }}>
+            style={{ padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 500, cursor: 'pointer', border: '1px solid', transition: 'all 0.15s', background: filter === f ? '#2563eb' : 'rgba(15,23,42,0.05)', color: filter === f ? '#fff' : '#475569', borderColor: filter === f ? '#2563eb' : 'rgba(15,23,42,0.12)' }}>
             {f}
           </button>
         ))}
@@ -222,7 +222,7 @@ export default function ProductsPage() {
               const isVideo = firstMedia?.match(/\.(mp4|webm|ogg|mov)$/i);
               return (
                 <tr key={p.id}>
-                  <td data-label="#" style={{ fontWeight: 600, color: 'rgba(255,255,255,0.5)' }}>#{p.display_order}</td>
+                  <td data-label="#" style={{ fontWeight: 600, color: '#475569' }}>#{p.display_order}</td>
                   <td data-label="Image">
                     {firstMedia ? (
                       isVideo ? (
@@ -239,18 +239,18 @@ export default function ProductsPage() {
                         />
                       )
                     ) : (
-                      <div className="thumb" style={{ background: 'rgba(255,255,255,0.05)' }} />
+                      <div className="thumb" style={{ background: 'rgba(15,23,42,0.05)' }} />
                     )}
                   </td>
-                  <td data-label="Product"><div><p style={{ fontWeight: 600, fontSize: 13 }}>{p.name}</p><p style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', marginTop: 2 }}>{p.detail}</p></div></td>
-                  <td data-label="Price"><div><p style={{ fontWeight: 600 }}>{p.price}</p><p style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', textDecoration: 'line-through' }}>{p.originalPrice}</p></div></td>
+                  <td data-label="Product"><div><p style={{ fontWeight: 600, fontSize: 13 }}>{p.name}</p><p style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{p.detail}</p></div></td>
+                  <td data-label="Price"><div><p style={{ fontWeight: 600 }}>{p.price}</p><p style={{ fontSize: 11, color: '#64748b', textDecoration: 'line-through' }}>{p.originalPrice}</p></div></td>
                   <td data-label="Category">
                     <span className="badge badge-active" style={{ fontSize: 10 }}>{p.category}</span>
-                    {p.subcategory && <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', marginTop: 4 }}>↳ {p.subcategory}</p>}
+                    {p.subcategory && <p style={{ fontSize: 11, color: '#475569', marginTop: 4 }}>↳ {p.subcategory}</p>}
                   </td>
                   <td data-label="Tags">
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      {p.is_featured && <span style={{ background: 'rgba(245,166,35,0.15)', color: '#f5a623', border: '1px solid rgba(245,166,35,0.3)', padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600 }}>Featured</span>}
+                      {p.is_featured && <span style={{ background: 'rgba(245,166,35,0.15)', color: '#b45309', border: '1px solid rgba(245,166,35,0.3)', padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600 }}>Featured</span>}
                       {resolveBadges(p.badges).map(b => <span key={b.key} style={{ background: b.bg, color: '#fff', padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700, textTransform: 'uppercase' }}>{b.label}</span>)}
                       {(() => { const d = discountText(p.price, p.originalPrice, p.discount); return d ? <span style={{ background: '#eb1c24', color: '#fff', padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 800 }}>{d}</span> : null; })()}
                     </div>
@@ -274,10 +274,10 @@ export default function ProductsPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxHeight: '90vh', overflowY: 'auto' }}>
             <div className="modal-title">
               {editing ? 'Edit Product' : 'Add Product'}
-              <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer' }}><X size={18} /></button>
+              <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer' }}><X size={18} /></button>
             </div>
 
-            <div className="form-group"><label className="form-label">Product Name <span style={{ color: '#ff4a4a' }}>*</span></label><input className="form-input" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
+            <div className="form-group"><label className="form-label">Product Name <span style={{ color: '#dc2626' }}>*</span></label><input className="form-input" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
             <div className="form-group">
               <label className="form-label">Description</label>
               <RichTextEditor
@@ -290,12 +290,12 @@ export default function ProductsPage() {
             <div className="form-group"><label className="form-label">Subtitle / Detail</label><input className="form-input" value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Heavy Duty | 10mm" /></div>
 
             <div className="form-row">
-              <div className="form-group"><label className="form-label">Price <span style={{ color: '#ff4a4a' }}>*</span></label><input className="form-input" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="Tk 2,600.00" /></div>
+              <div className="form-group"><label className="form-label">Price <span style={{ color: '#dc2626' }}>*</span></label><input className="form-input" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="Tk 2,600.00" /></div>
               <div className="form-group"><label className="form-label">Original Price</label><input className="form-input" value={form.originalPrice} onChange={e => setForm({ ...form, originalPrice: e.target.value })} /></div>
             </div>
 
             <div className="form-group"><label className="form-label">Discount Label</label><input className="form-input" value={form.discount} onChange={e => setForm({ ...form, discount: e.target.value })} placeholder="30% Off" />
-              <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 4 }}>
+              <p style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>
                 {(() => { const d = discountText(form.price, form.originalPrice, form.discount); return d ? <>Badge on product: <span style={{ background: '#eb1c24', color: '#fff', padding: '1px 8px', borderRadius: 20, fontWeight: 800 }}>{d}</span> {form.originalPrice ? '(auto-calculated from Original Price)' : ''}</> : 'Set an Original Price higher than Price and the discount % is shown automatically.'; })()}
               </p>
             </div>
@@ -328,57 +328,57 @@ export default function ProductsPage() {
             </div>
 
             <MultiMediaUpload
-              label={<span>Product Media (Images/Videos) <span style={{ color: '#ff4a4a' }}>*</span></span> as any}
+              label={<span>Product Media (Images/Videos) <span style={{ color: '#dc2626' }}>*</span></span> as any}
               values={form.media_urls}
               onChange={urls => setForm({ ...form, media_urls: urls })}
               bucket="images"
               folder="products"
             />
 
-            <div className="form-group" style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+            <div className="form-group" style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid rgba(15,23,42,0.12)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                 <label className="form-label" style={{ marginBottom: 0 }}>Frequently Asked Questions (FAQ)</label>
                 <button type="button" className="btn-ghost" onClick={() => setForm({ ...form, faqs: [...form.faqs, { q: '', a: '' }] })} style={{ padding: '4px 10px', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}><Plus size={12} /> Add FAQ</button>
               </div>
               {form.faqs.map((faq, i) => (
-                <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 12, alignItems: 'flex-start', background: 'rgba(255,255,255,0.02)', padding: 12, borderRadius: 6 }}>
+                <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 12, alignItems: 'flex-start', background: 'rgba(15,23,42,0.02)', padding: 12, borderRadius: 6 }}>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <input className="form-input" placeholder="Question" value={faq.q} onChange={e => { const newFaqs = [...form.faqs]; newFaqs[i].q = e.target.value; setForm({ ...form, faqs: newFaqs }); }} />
                     <textarea className="form-input" placeholder="Answer" rows={2} value={faq.a} onChange={e => { const newFaqs = [...form.faqs]; newFaqs[i].a = e.target.value; setForm({ ...form, faqs: newFaqs }); }} style={{ resize: 'vertical' }} />
                   </div>
-                  <button type="button" onClick={() => { const newFaqs = [...form.faqs]; newFaqs.splice(i, 1); setForm({ ...form, faqs: newFaqs }); }} style={{ background: 'none', border: 'none', color: '#ff4a4a', cursor: 'pointer', padding: 8 }}><Trash2 size={16} /></button>
+                  <button type="button" onClick={() => { const newFaqs = [...form.faqs]; newFaqs.splice(i, 1); setForm({ ...form, faqs: newFaqs }); }} style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', padding: 8 }}><Trash2 size={16} /></button>
                 </div>
               ))}
             </div>
 
             {/* Related Products */}
-            <div className="form-group" style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+            <div className="form-group" style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid rgba(15,23,42,0.12)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <label className="form-label" style={{ marginBottom: 0 }}>Related Products <span style={{ color: 'rgba(255,255,255,0.4)', fontWeight: 400, fontSize: 11 }}>(খালি রাখলে ক্যাটাগরি অনুযায়ী অটো দেখাবে)</span></label>
+                <label className="form-label" style={{ marginBottom: 0 }}>Related Products <span style={{ color: '#64748b', fontWeight: 400, fontSize: 11 }}>(খালি রাখলে ক্যাটাগরি অনুযায়ী অটো দেখাবে)</span></label>
                 <button type="button" className="btn-ghost" onClick={openPicker} style={{ padding: '4px 10px', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}><Plus size={12} /> Add Related Products</button>
               </div>
               {form.related_product_ids.map(id => {
                 const rp = items.find(p => p.id === id);
                 if (!rp) return null;
                 return (
-                  <div key={id} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, background: 'rgba(255,255,255,0.02)', padding: 8, borderRadius: 6 }}>
+                  <div key={id} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, background: 'rgba(15,23,42,0.02)', padding: 8, borderRadius: 6 }}>
                     {rp.media_urls?.[0] && !rp.media_urls[0].match(/\.(mp4|webm|ogg|mov)$/i)
                       ? <img src={rp.media_urls[0]} alt="" className="thumb" />
-                      : <div className="thumb" style={{ background: 'rgba(255,255,255,0.05)' }} />}
+                      : <div className="thumb" style={{ background: 'rgba(15,23,42,0.05)' }} />}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontSize: 13, fontWeight: 600 }}>{rp.name}</p>
-                      <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>/{rp.slug}</p>
+                      <p style={{ fontSize: 11, color: '#64748b' }}>/{rp.slug}</p>
                     </div>
-                    <button type="button" onClick={() => setForm({ ...form, related_product_ids: form.related_product_ids.filter(x => x !== id) })} style={{ background: 'none', border: 'none', color: '#ff4a4a', cursor: 'pointer', padding: 8 }}><X size={16} /></button>
+                    <button type="button" onClick={() => setForm({ ...form, related_product_ids: form.related_product_ids.filter(x => x !== id) })} style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', padding: 8 }}><X size={16} /></button>
                   </div>
                 );
               })}
             </div>
 
             {/* Color Variant Images */}
-            <div style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+            <div style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid rgba(15,23,42,0.12)' }}>
               <MultiMediaUpload
-                label={<span>Color Variant Images <span style={{ color: 'rgba(255,255,255,0.4)', fontWeight: 400, fontSize: 11 }}>(প্রতিটি রঙের আলাদা ছবি আপলোড করুন — প্রোডাক্ট গ্যালারিতে যোগ হবে)</span></span> as any}
+                label={<span>Color Variant Images <span style={{ color: '#64748b', fontWeight: 400, fontSize: 11 }}>(প্রতিটি রঙের আলাদা ছবি আপলোড করুন — প্রোডাক্ট গ্যালারিতে যোগ হবে)</span></span> as any}
                 values={form.colors}
                 onChange={urls => setForm({ ...form, colors: urls })}
                 bucket="images"
@@ -395,7 +395,7 @@ export default function ProductsPage() {
             />
 
             {/* Video URL */}
-            <div className="form-group" style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+            <div className="form-group" style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid rgba(15,23,42,0.12)' }}>
               <label className="form-label">Product Video URL</label>
               <input
                 className="form-input"
@@ -403,7 +403,7 @@ export default function ProductsPage() {
                 onChange={e => setForm({ ...form, video_url: e.target.value })}
                 placeholder="https://youtube.com/watch?v=... or Vimeo / .mp4 link"
               />
-              <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)', marginTop: 4 }}>
+              <p style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>
                 Supports YouTube, Vimeo, or a direct .mp4 file URL. Leave blank to hide the video section.
               </p>
             </div>
@@ -414,20 +414,20 @@ export default function ProductsPage() {
                 {PRODUCT_BADGES.map(b => {
                   const on = form.badges.includes(b.key);
                   return (
-                    <label key={b.key} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', padding: '6px 12px 6px 8px', borderRadius: 20, border: `1px solid ${on ? 'transparent' : 'rgba(255,255,255,0.15)'}`, background: on ? b.bg : 'transparent', color: on ? '#fff' : 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3, transition: 'all .15s' }}>
+                    <label key={b.key} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', padding: '6px 12px 6px 8px', borderRadius: 20, border: `1px solid ${on ? 'transparent' : 'rgba(15,23,42,0.18)'}`, background: on ? b.bg : 'transparent', color: on ? '#fff' : '#334155', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3, transition: 'all .15s' }}>
                       <input type="checkbox" checked={on} onChange={e => setForm({ ...form, badges: e.target.checked ? PRODUCT_BADGES.filter(x => x.key === b.key || form.badges.includes(x.key)).map(x => x.key) : form.badges.filter(k => k !== b.key) })} style={{ width: 14, height: 14, accentColor: '#fff' }} />
                       {b.label}
                     </label>
                   );
                 })}
               </div>
-              <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)', marginTop: 6 }}>Ticked badges show on the top-left of the product image. The discount % shows on the top-right automatically.</p>
+              <p style={{ fontSize: 11, color: '#64748b', marginTop: 6 }}>Ticked badges show on the top-left of the product image. The discount % shows on the top-right automatically.</p>
             </div>
 
             <div style={{ display: 'flex', gap: 20, margin: '20px 0' }}>
               {[['is_available', 'In Stock'], ['is_featured', 'Featured']].map(([key, label]) => (
-                <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer', color: 'rgba(255,255,255,0.7)' }}>
-                  <input type="checkbox" checked={form[key as keyof typeof form] as boolean} onChange={e => setForm({ ...form, [key]: e.target.checked })} style={{ width: 15, height: 15, accentColor: '#4a9eff' }} />
+                <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer', color: '#334155' }}>
+                  <input type="checkbox" checked={form[key as keyof typeof form] as boolean} onChange={e => setForm({ ...form, [key]: e.target.checked })} style={{ width: 15, height: 15, accentColor: '#2563eb' }} />
                   {label}
                 </label>
               ))}
@@ -448,7 +448,7 @@ export default function ProductsPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}>
             <div className="modal-title">
               Select Related Products
-              <button onClick={() => setPickerOpen(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer' }}><X size={18} /></button>
+              <button onClick={() => setPickerOpen(false)} style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer' }}><X size={18} /></button>
             </div>
             <input className="form-input" autoFocus placeholder="প্রোডাক্টের নাম, slug বা URL দিয়ে খুঁজুন..." value={pickerSearch} onChange={e => setPickerSearch(e.target.value)} style={{ marginBottom: 12 }} />
             <div style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
@@ -456,19 +456,19 @@ export default function ProductsPage() {
                 <p className="empty-state">No products found.</p>
               ) : pickerCandidates.map(p => (
                 <label key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 8, borderRadius: 6, cursor: 'pointer', background: pickerSelected.includes(p.id) ? 'rgba(74,158,255,0.08)' : 'transparent' }}>
-                  <input type="checkbox" checked={pickerSelected.includes(p.id)} onChange={() => togglePicked(p.id)} style={{ width: 15, height: 15, accentColor: '#4a9eff' }} />
+                  <input type="checkbox" checked={pickerSelected.includes(p.id)} onChange={() => togglePicked(p.id)} style={{ width: 15, height: 15, accentColor: '#2563eb' }} />
                   {p.media_urls?.[0] && !p.media_urls[0].match(/\.(mp4|webm|ogg|mov)$/i)
                     ? <img src={p.media_urls[0]} alt="" className="thumb" />
-                    : <div className="thumb" style={{ background: 'rgba(255,255,255,0.05)' }} />}
+                    : <div className="thumb" style={{ background: 'rgba(15,23,42,0.05)' }} />}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ fontSize: 13, fontWeight: 600 }}>{p.name}</p>
-                    <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>/{p.slug}</p>
+                    <p style={{ fontSize: 11, color: '#64748b' }}>/{p.slug}</p>
                   </div>
                 </label>
               ))}
             </div>
             <div className="form-actions" style={{ alignItems: 'center' }}>
-              <span style={{ marginRight: 'auto', fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>Selected: {pickerSelected.length}</span>
+              <span style={{ marginRight: 'auto', fontSize: 12, color: '#475569' }}>Selected: {pickerSelected.length}</span>
               <button className="btn-ghost" onClick={() => setPickerOpen(false)}>Cancel</button>
               <button className="btn-primary-admin" onClick={confirmPicker}>Done</button>
             </div>

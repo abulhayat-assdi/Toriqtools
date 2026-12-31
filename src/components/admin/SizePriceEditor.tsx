@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import type { SizeOption } from '@/lib/size-price';
 
-const muted = 'rgba(255,255,255,0.45)';
+const muted = '#64748b';
 
 /**
  * Collapsible "Add Size & Price" editor for the product form.
@@ -48,12 +48,12 @@ export default function SizePriceEditor({
   const pricedCount = sizes.filter(s => s.price && s.price.trim()).length;
 
   return (
-    <div className="form-group" style={{ marginTop: 16, border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, overflow: 'hidden' }}>
+    <div className="form-group" style={{ marginTop: 16, border: '1px solid rgba(15,23,42,0.12)', borderRadius: 8, overflow: 'hidden' }}>
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 12px', background: 'rgba(255,255,255,0.04)', border: 'none', color: 'rgba(255,255,255,0.85)', cursor: 'pointer', fontSize: 13, fontWeight: 600, textAlign: 'left' }}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 12px', background: 'rgba(15,23,42,0.04)', border: 'none', color: '#334155', cursor: 'pointer', fontSize: 13, fontWeight: 600, textAlign: 'left' }}
       >
         <span>
           Add Size &amp; Price
@@ -115,7 +115,7 @@ export default function SizePriceEditor({
                     type="button"
                     title={s.available ? 'Stock Out করুন' : 'Available করুন'}
                     onClick={() => update(i, { available: !s.available })}
-                    style={{ background: s.available ? 'rgba(74,158,255,0.1)' : 'rgba(255,74,74,0.1)', border: `1px solid ${s.available ? 'rgba(74,158,255,0.5)' : 'rgba(255,74,74,0.4)'}`, borderRadius: 4, cursor: 'pointer', color: s.available ? '#4a9eff' : '#ff4a4a', fontSize: 10, padding: '6px 8px', fontWeight: 700, whiteSpace: 'nowrap' }}
+                    style={{ background: s.available ? 'rgba(74,158,255,0.1)' : 'rgba(255,74,74,0.1)', border: `1px solid ${s.available ? 'rgba(74,158,255,0.5)' : 'rgba(255,74,74,0.4)'}`, borderRadius: 4, cursor: 'pointer', color: s.available ? '#2563eb' : '#dc2626', fontSize: 10, padding: '6px 8px', fontWeight: 700, whiteSpace: 'nowrap' }}
                   >
                     {s.available ? '✓ Available' : '✗ Stock Out'}
                   </button>
@@ -123,7 +123,7 @@ export default function SizePriceEditor({
                     type="button"
                     title="সাইজ মুছুন"
                     onClick={() => remove(i)}
-                    style={{ background: 'none', border: 'none', color: '#ff4a4a', cursor: 'pointer', padding: 6 }}
+                    style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', padding: 6 }}
                   >
                     <Trash2 size={15} />
                   </button>

@@ -121,23 +121,23 @@ export default function CategoriesPage() {
             {items.length === 0 ? (
               <tr><td colSpan={6} className="empty-state">No categories found.</td></tr>
             ) : rows.map(c => (
-              <tr key={c.id} style={c.parent_id ? { background: 'rgba(255,255,255,0.02)' } : undefined}>
-                <td data-label="Order" style={{ color: 'rgba(255,255,255,0.4)', fontSize: 12, paddingLeft: c.parent_id ? 28 : undefined }}>#{c.display_order}</td>
+              <tr key={c.id} style={c.parent_id ? { background: 'rgba(15,23,42,0.02)' } : undefined}>
+                <td data-label="Order" style={{ color: '#64748b', fontSize: 12, paddingLeft: c.parent_id ? 28 : undefined }}>#{c.display_order}</td>
                 <td data-label="Image">{c.image_url ? <img src={c.image_url} alt="" className="thumb" /> : null}</td>
                 <td data-label="Name" style={{ fontWeight: c.parent_id ? 500 : 600 }}>
                   {c.parent_id ? (
                     <span style={{ paddingLeft: 16 }}>
-                      <span style={{ color: 'rgba(255,255,255,0.35)', marginRight: 6 }}>↳</span>{c.name}
-                      <span style={{ display: 'block', paddingLeft: 22, fontSize: 11, fontWeight: 400, color: 'rgba(255,255,255,0.4)' }}>Sub of {nameOf(c.parent_id)}</span>
+                      <span style={{ color: '#64748b', marginRight: 6 }}>↳</span>{c.name}
+                      <span style={{ display: 'block', paddingLeft: 22, fontSize: 11, fontWeight: 400, color: '#64748b' }}>Sub of {nameOf(c.parent_id)}</span>
                     </span>
                   ) : c.name}
                 </td>
-                <td data-label="Slug"><code style={{ background: 'rgba(255,255,255,0.07)', padding: '2px 8px', borderRadius: 4, fontSize: 12 }}>{c.slug}</code></td>
+                <td data-label="Slug"><code style={{ background: 'rgba(15,23,42,0.07)', padding: '2px 8px', borderRadius: 4, fontSize: 12 }}>{c.slug}</code></td>
                 <td data-label="Status">
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                     <span className={`badge ${c.is_active ? 'badge-active' : 'badge-inactive'}`}>{c.is_active ? 'Active' : 'Inactive'}</span>
-                    {c.show_in_header && <span className="badge" style={{ background: 'rgba(26,60,46,0.4)', color: '#4ade80', fontSize: 10 }}>Header Nav</span>}
-                    {c.show_in_footer && <span className="badge" style={{ background: 'rgba(201,162,39,0.15)', color: '#eb1c24', fontSize: 10 }}>Footer</span>}
+                    {c.show_in_header && <span className="badge" style={{ background: 'rgba(34,197,94,0.12)', color: '#15803d', fontSize: 10 }}>Header Nav</span>}
+                    {c.show_in_footer && <span className="badge" style={{ background: 'rgba(201,162,39,0.15)', color: '#92400e', fontSize: 10 }}>Footer</span>}
                   </div>
                 </td>
                 <td data-label="Actions">
@@ -160,7 +160,7 @@ export default function CategoriesPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <div className="modal-title">
               {editing ? (form.parent_id ? 'Edit Subcategory' : 'Edit Category') : (form.parent_id ? 'Add Subcategory' : 'Add Category')}
-              <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer' }}><X size={18} /></button>
+              <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer' }}><X size={18} /></button>
             </div>
             <div className="form-row">
               <div className="form-group"><label className="form-label">Name</label><input className="form-input" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
@@ -178,7 +178,7 @@ export default function CategoriesPage() {
                 {parentOptions.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
               {editingHasChildren && (
-                <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', marginTop: 6 }}>
+                <p style={{ fontSize: 11, color: '#64748b', marginTop: 6 }}>
                   এই ক্যাটাগরির সাব-ক্যাটাগরি আছে, তাই এটাকে অন্য ক্যাটাগরির আন্ডারে নেওয়া যাবে না।
                 </p>
               )}
@@ -194,7 +194,7 @@ export default function CategoriesPage() {
               <div className="form-group"><label className="form-label">Display Order</label><input type="number" className="form-input" value={form.display_order} onChange={e => setForm({ ...form, display_order: Number(e.target.value) })} min={1} /></div>
               <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 2 }}>
                 <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                  <input type="checkbox" checked={form.is_active} onChange={e => setForm({ ...form, is_active: e.target.checked })} style={{ width: 16, height: 16, accentColor: '#4a9eff' }} />
+                  <input type="checkbox" checked={form.is_active} onChange={e => setForm({ ...form, is_active: e.target.checked })} style={{ width: 16, height: 16, accentColor: '#2563eb' }} />
                   Active
                 </label>
                 <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>

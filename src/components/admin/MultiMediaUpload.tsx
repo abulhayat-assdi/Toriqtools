@@ -132,7 +132,7 @@ export default function MultiMediaUpload({
       {values.length > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 12, marginBottom: 16 }}>
           {values.map((url, i) => (
-            <div key={url} style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.12)', aspectRatio: '1/1', background: 'rgba(0,0,0,0.2)' }}>
+            <div key={url} style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', border: '1px solid rgba(15,23,42,0.14)', aspectRatio: '1/1', background: 'rgba(15,23,42,0.03)' }}>
               {isVideo(url) ? (
                 <video src={url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} muted playsInline />
               ) : (
@@ -200,16 +200,16 @@ export default function MultiMediaUpload({
         onDragOver={e => e.preventDefault()}
         onClick={() => inputRef.current?.click()}
         style={{
-          border: '2px dashed rgba(255,255,255,0.15)',
+          border: '2px dashed rgba(15,23,42,0.18)',
           borderRadius: 10,
           padding: '24px 20px',
           textAlign: 'center',
           cursor: 'pointer',
           transition: 'border-color 0.15s',
-          background: 'rgba(255,255,255,0.03)',
+          background: 'rgba(15,23,42,0.03)',
         }}
         onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(74,158,255,0.5)')}
-        onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)')}
+        onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(15,23,42,0.18)')}
       >
         {loading ? (
           <Loader2 size={24} style={{ opacity: 0.5, margin: '0 auto 8px', display: 'block' }} className="spin" />
@@ -219,13 +219,13 @@ export default function MultiMediaUpload({
             <FileVideo size={24} />
           </div>
         )}
-        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', marginBottom: 4 }}>
+        <p style={{ fontSize: 13, color: '#475569', marginBottom: 4 }}>
           {loading ? 'Uploading media…' : 'Click or drag & drop files here'}
         </p>
-        <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.25)' }}>Images max 20MB (JPG, PNG, WEBP) · Videos max 200MB (MP4, WEBM)</p>
+        <p style={{ fontSize: 11, color: '#64748b' }}>Images max 20MB (JPG, PNG, WEBP) · Videos max 200MB (MP4, WEBM)</p>
       </div>
 
-      {error && <p style={{ fontSize: 12, color: '#ff6b6b', marginTop: 6 }}>{error}</p>}
+      {error && <p style={{ fontSize: 12, color: '#dc2626', marginTop: 6 }}>{error}</p>}
 
       <input
         ref={inputRef}

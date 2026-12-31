@@ -101,7 +101,7 @@ export default function ImageUpload({
       {value ? (
         /* Preview */
         <div style={{ position: 'relative', display: 'inline-block' }}>
-          <div style={{ width: '100%', maxWidth: 320, height: 180, borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.12)' }}>
+          <div style={{ width: '100%', maxWidth: 320, height: 180, borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(15,23,42,0.14)' }}>
             <img src={value} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
@@ -133,30 +133,30 @@ export default function ImageUpload({
           onDragOver={e => e.preventDefault()}
           onClick={() => inputRef.current?.click()}
           style={{
-            border: '2px dashed rgba(255,255,255,0.15)',
+            border: '2px dashed rgba(15,23,42,0.18)',
             borderRadius: 10,
             padding: '32px 20px',
             textAlign: 'center',
             cursor: 'pointer',
             transition: 'border-color 0.15s',
-            background: 'rgba(255,255,255,0.03)',
+            background: 'rgba(15,23,42,0.03)',
           }}
           onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(74,158,255,0.5)')}
-          onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)')}
+          onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(15,23,42,0.18)')}
         >
           {loading ? (
             <Loader2 size={28} style={{ opacity: 0.5, margin: '0 auto 8px', display: 'block' }} className="spin" />
           ) : (
             <ImageIcon size={28} style={{ opacity: 0.3, margin: '0 auto 8px', display: 'block' }} />
           )}
-          <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', marginBottom: 4 }}>
+          <p style={{ fontSize: 13, color: '#475569', marginBottom: 4 }}>
             {loading ? 'Uploading image…' : 'Click or drag & drop an image here'}
           </p>
-          <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.25)' }}>PNG, JPG, WEBP — max 20 MB</p>
+          <p style={{ fontSize: 11, color: '#64748b' }}>PNG, JPG, WEBP — max 20 MB</p>
         </div>
       )}
 
-      {error && <p style={{ fontSize: 12, color: '#ff6b6b', marginTop: 6 }}>{error}</p>}
+      {error && <p style={{ fontSize: 12, color: '#dc2626', marginTop: 6 }}>{error}</p>}
 
       <input
         ref={inputRef}

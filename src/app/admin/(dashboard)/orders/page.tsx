@@ -475,7 +475,7 @@ export default function OrdersPage() {
       style={{
         background: orderMutations[order.id]
           ? 'rgba(74,158,255,0.5)'
-          : 'linear-gradient(135deg, #4a9eff 0%, #2563eb 100%)',
+          : 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
         color: 'white',
         border: 'none',
         padding: fullWidth ? '12px 16px' : '6px 12px',
@@ -519,7 +519,7 @@ export default function OrdersPage() {
         title="Steadfast স্টিকার (PDF) ডাউনলোড করুন"
         style={{
           background: busy ? 'rgba(68,211,117,0.08)' : 'rgba(68,211,117,0.12)',
-          color: '#44d375',
+          color: '#15803d',
           border: '1px solid rgba(68,211,117,0.4)',
           padding: fullWidth ? '12px 16px' : '6px 12px',
           borderRadius: 8,
@@ -641,9 +641,9 @@ export default function OrdersPage() {
         position="top-right"
         toastOptions={{
           style: {
-            background: '#1a1a2e',
-            color: '#fff',
-            border: '1px solid rgba(255,255,255,0.12)',
+            background: '#fff',
+            color: '#0f172a',
+            border: '1px solid rgba(15,23,42,0.14)',
             whiteSpace: 'pre-line',
             fontSize: 14,
           },
@@ -659,18 +659,18 @@ export default function OrdersPage() {
           <div className="order-header-actions" style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <button
             onClick={() => setShowManualOrder(true)}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'linear-gradient(135deg, #4a9eff 0%, #2563eb 100%)', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', boxShadow: '0 2px 10px rgba(74,158,255,0.35)' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', boxShadow: '0 2px 10px rgba(74,158,255,0.35)' }}
           >
             <Plus size={16} /> নতুন অর্ডার
           </button>
           <div className="order-search-wrap" style={{ position: 'relative', width: 280 }}>
-            <Search size={16} color="rgba(255,255,255,0.4)" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }} />
+            <Search size={16} color="#64748b" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }} />
             <input
               type="text"
               placeholder="Search ID, Name or Phone..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '10px 14px 10px 38px', borderRadius: 8, color: '#fff', fontSize: 13, outline: 'none' }}
+              style={{ width: '100%', background: '#fff', border: '1px solid rgba(15,23,42,0.12)', padding: '10px 14px 10px 38px', borderRadius: 8, color: '#0f172a', fontSize: 13, outline: 'none' }}
             />
           </div>
           </div>
@@ -684,13 +684,13 @@ export default function OrdersPage() {
               style={{
                 padding: '8px 16px', borderRadius: 20, fontSize: 13, fontWeight: 500,
                 cursor: 'pointer', border: '1px solid', transition: 'all 0.15s', whiteSpace: 'nowrap',
-                background: activeTab === tab.id ? '#4a9eff' : 'rgba(255,255,255,0.05)',
-                color: activeTab === tab.id ? '#fff' : 'rgba(255,255,255,0.6)',
-                borderColor: activeTab === tab.id ? '#4a9eff' : 'rgba(255,255,255,0.1)',
+                background: activeTab === tab.id ? '#2563eb' : 'rgba(15,23,42,0.05)',
+                color: activeTab === tab.id ? '#fff' : '#475569',
+                borderColor: activeTab === tab.id ? '#2563eb' : 'rgba(15,23,42,0.12)',
               }}
             >
               {tab.label}
-              <span style={{ background: activeTab === tab.id ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.1)', padding: '2px 8px', borderRadius: 10, marginLeft: 8, fontSize: 11 }}>
+              <span style={{ background: activeTab === tab.id ? 'rgba(0,0,0,0.2)' : 'rgba(15,23,42,0.1)', padding: '2px 8px', borderRadius: 10, marginLeft: 8, fontSize: 11 }}>
                 {tabCount(tab.id)}
               </span>
             </button>
@@ -724,15 +724,15 @@ export default function OrdersPage() {
                   <td data-label="Customer">
                     <div>
                       <p style={{ fontWeight: 600, fontSize: 13 }}>{order.customer_name}</p>
-                      <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', marginTop: 2 }}>{order.phone}</p>
+                      <p style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{order.phone}</p>
                     </div>
                   </td>
 
                   {/* Order Date & Time */}
                   <td data-label="Order Date">
                     <div>
-                      <p style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.75)' }}>{fmtDateTime(order.placed_at).date}</p>
-                      <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', marginTop: 2 }}>{fmtDateTime(order.placed_at).time}</p>
+                      <p style={{ fontSize: 12, fontWeight: 600, color: '#334155' }}>{fmtDateTime(order.placed_at).date}</p>
+                      <p style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{fmtDateTime(order.placed_at).time}</p>
                     </div>
                   </td>
 
@@ -740,11 +740,11 @@ export default function OrdersPage() {
                   <td data-label="Product Image">
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {order.items?.map((item, idx) => (
-                        <div key={idx} style={{ width: 44, height: 44, borderRadius: 6, overflow: 'hidden', background: 'rgba(255,255,255,0.1)', position: 'relative', border: '1px solid rgba(255,255,255,0.1)' }} title={item.product_name}>
+                        <div key={idx} style={{ width: 44, height: 44, borderRadius: 6, overflow: 'hidden', background: 'rgba(15,23,42,0.1)', position: 'relative', border: '1px solid rgba(15,23,42,0.12)' }} title={item.product_name}>
                           {item.image_url ? (
                             <img src={item.image_url} alt={item.product_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           ) : (
-                            <ShoppingBag size={16} color="rgba(255,255,255,0.3)" style={{ position: 'absolute', top: 14, left: 14 }} />
+                            <ShoppingBag size={16} color="#64748b" style={{ position: 'absolute', top: 14, left: 14 }} />
                           )}
                           {item.quantity > 1 && (
                             <span style={{
@@ -776,7 +776,7 @@ export default function OrdersPage() {
                           <span key={idx} style={{
                             fontSize: 11,
                             fontWeight: 700,
-                            color: item.size ? '#4a9eff' : 'rgba(255,255,255,0.3)',
+                            color: item.size ? '#2563eb' : '#64748b',
                             background: item.size ? 'rgba(74,158,255,0.1)' : 'transparent',
                             border: item.size ? '1px solid rgba(74,158,255,0.25)' : 'none',
                             borderRadius: 4,
@@ -795,7 +795,7 @@ export default function OrdersPage() {
                     <div style={{
                       maxWidth: 200,
                       fontSize: 12,
-                      color: 'rgba(255,255,255,0.7)',
+                      color: '#334155',
                       lineHeight: 1.4,
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
@@ -830,16 +830,16 @@ export default function OrdersPage() {
         <div className="modal-overlay" onClick={() => { setSelectedOrder(null); setIsEditing(false); }}>
           <div className="modal-box" style={{ maxWidth: 800, padding: 0 }} onClick={e => e.stopPropagation()}>
             {/* Modal Header */}
-            <div style={{ padding: '20px 24px', borderBottom: '1px solid rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.2)' }}>
+            <div style={{ padding: '20px 24px', borderBottom: '1px solid rgba(15,23,42,0.12)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(15,23,42,0.03)' }}>
               <div>
-                <h2 style={{ fontSize: 18, fontWeight: 600, color: '#fff', marginBottom: 4 }}>Order: {selectedOrder.order_id}</h2>
-                <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>Placed on {new Date(selectedOrder.placed_at).toLocaleString()}</p>
+                <h2 style={{ fontSize: 18, fontWeight: 600, color: '#0f172a', marginBottom: 4 }}>Order: {selectedOrder.order_id}</h2>
+                <p style={{ fontSize: 13, color: '#475569' }}>Placed on {new Date(selectedOrder.placed_at).toLocaleString()}</p>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span className="badge badge-active" style={{ fontSize: 12, textTransform: 'uppercase', background: 'rgba(255,255,255,0.1)' }}>
+                <span className="badge badge-active" style={{ fontSize: 12, textTransform: 'uppercase', background: 'rgba(15,23,42,0.1)' }}>
                   {selectedOrder.status.replace('_', ' ')}
                 </span>
-                <button onClick={() => { setSelectedOrder(null); setIsEditing(false); }} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer' }}>
+                <button onClick={() => { setSelectedOrder(null); setIsEditing(false); }} style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer' }}>
                   <X size={20} />
                 </button>
               </div>
@@ -849,54 +849,54 @@ export default function OrdersPage() {
               {/* Left: Items + Delivery */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: 1, margin: 0 }}>Items Ordered</h3>
+                  <h3 style={{ fontSize: 14, fontWeight: 600, color: '#334155', textTransform: 'uppercase', letterSpacing: 1, margin: 0 }}>Items Ordered</h3>
                   {!isEditing && (
                     <button
                       onClick={() => startEditing(selectedOrder)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(74,158,255,0.1)', border: '1px solid rgba(74,158,255,0.3)', color: '#4a9eff', fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 6, cursor: 'pointer' }}
+                      style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(74,158,255,0.1)', border: '1px solid rgba(74,158,255,0.3)', color: '#2563eb', fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 6, cursor: 'pointer' }}
                     >
                       <Plus size={13} /> প্রোডাক্ট যোগ / এডিট
                     </button>
                   )}
                 </div>
                 {isEditing && selectedOrder.consignment_id && (
-                  <div style={{ marginBottom: 12, padding: '8px 12px', borderRadius: 8, background: 'rgba(245,166,35,0.1)', border: '1px solid rgba(245,166,35,0.3)', color: '#f5a623', fontSize: 12, lineHeight: 1.5 }}>
+                  <div style={{ marginBottom: 12, padding: '8px 12px', borderRadius: 8, background: 'rgba(245,166,35,0.1)', border: '1px solid rgba(245,166,35,0.3)', color: '#b45309', fontSize: 12, lineHeight: 1.5 }}>
                     ⚠️ এই অর্ডারটি ইতিমধ্যে কুরিয়ারে পাঠানো হয়েছে। এখানে পরিবর্তন করলে Steadfast-এ COD অ্যামাউন্ট নিজে থেকে আপডেট হবে না — কুরিয়ার প্যানেলেও ঠিক করে নিন।
                   </div>
                 )}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
                   {!isEditing ? (
                     selectedOrder.items?.map((item, i) => (
-                      <div key={i} style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', overflow: 'hidden' }}>
+                      <div key={i} style={{ background: 'rgba(15,23,42,0.03)', borderRadius: 10, border: '1px solid rgba(15,23,42,0.08)', overflow: 'hidden' }}>
                         {/* ── Product row ── */}
                         <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '12px 14px' }}>
-                          <div style={{ width: 52, height: 52, borderRadius: 7, background: 'rgba(255,255,255,0.1)', overflow: 'hidden', position: 'relative', flexShrink: 0 }}>
+                          <div style={{ width: 52, height: 52, borderRadius: 7, background: 'rgba(15,23,42,0.1)', overflow: 'hidden', position: 'relative', flexShrink: 0 }}>
                             {item.image_url
                               ? <img src={item.image_url} alt={item.product_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                              : <ShoppingBag size={20} color="rgba(255,255,255,0.3)" style={{ position: 'absolute', top: 16, left: 16 }} />
+                              : <ShoppingBag size={20} color="#64748b" style={{ position: 'absolute', top: 16, left: 16 }} />
                             }
                           </div>
                           <div style={{ flex: 1 }}>
-                            <p style={{ fontWeight: 600, fontSize: 14, color: '#fff', marginBottom: 3 }}>{item.product_name}</p>
-                            <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>{fmt(item.price)} × {item.quantity}</p>
+                            <p style={{ fontWeight: 600, fontSize: 14, color: '#0f172a', marginBottom: 3 }}>{item.product_name}</p>
+                            <p style={{ fontSize: 12, color: '#64748b' }}>{fmt(item.price)} × {item.quantity}</p>
                           </div>
-                          <p style={{ fontWeight: 700, fontSize: 15, color: '#fff', flexShrink: 0 }}>{fmt(item.price * item.quantity)}</p>
+                          <p style={{ fontWeight: 700, fontSize: 15, color: '#0f172a', flexShrink: 0 }}>{fmt(item.price * item.quantity)}</p>
                         </div>
 
                         {/* ── Size & Color section ── */}
                         {(item.size || item.color) && (
-                          <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', padding: '10px 14px', background: 'rgba(0,0,0,0.15)', display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
+                          <div style={{ borderTop: '1px solid rgba(15,23,42,0.07)', padding: '10px 14px', background: 'rgba(15,23,42,0.03)', display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
                             {item.size && (
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <span style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: 1 }}>SIZE</span>
-                                <span style={{ fontSize: 15, fontWeight: 800, color: '#4a9eff', background: 'rgba(74,158,255,0.12)', border: '1.5px solid rgba(74,158,255,0.35)', borderRadius: 6, padding: '3px 12px', letterSpacing: 0.5 }}>
+                                <span style={{ fontSize: 10, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: 1 }}>SIZE</span>
+                                <span style={{ fontSize: 15, fontWeight: 800, color: '#2563eb', background: 'rgba(74,158,255,0.12)', border: '1.5px solid rgba(74,158,255,0.35)', borderRadius: 6, padding: '3px 12px', letterSpacing: 0.5 }}>
                                   {item.size}
                                 </span>
                               </div>
                             )}
                             {item.color && (
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <span style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: 1 }}>COLOR</span>
+                                <span style={{ fontSize: 10, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: 1 }}>COLOR</span>
                                 {item.color.startsWith('http') || item.color.startsWith('/')
                                   ? (
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -904,17 +904,17 @@ export default function OrdersPage() {
                                         src={item.color}
                                         alt="selected color"
                                         onClick={() => setZoomedColor(item.color!)}
-                                        style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'cover', border: '2px solid rgba(255,255,255,0.25)', flexShrink: 0, cursor: 'zoom-in', transition: 'transform 0.15s', }}
+                                        style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'cover', border: '2px solid rgba(15,23,42,0.3)', flexShrink: 0, cursor: 'zoom-in', transition: 'transform 0.15s', }}
                                         onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.08)')}
                                         onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')}
                                       />
-                                      <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>ক্লিক করে বড় দেখুন</span>
+                                      <span style={{ fontSize: 11, color: '#64748b' }}>ক্লিক করে বড় দেখুন</span>
                                     </div>
                                   )
                                   : (
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                      <div style={{ width: 28, height: 28, borderRadius: 6, background: item.color, border: '2px solid rgba(255,255,255,0.2)', flexShrink: 0 }} />
-                                      <span style={{ fontSize: 12, fontWeight: 600, color: '#fff' }}>{item.color}</span>
+                                      <div style={{ width: 28, height: 28, borderRadius: 6, background: item.color, border: '2px solid rgba(15,23,42,0.24)', flexShrink: 0 }} />
+                                      <span style={{ fontSize: 12, fontWeight: 600, color: '#0f172a' }}>{item.color}</span>
                                     </div>
                                   )
                                 }
@@ -932,39 +932,39 @@ export default function OrdersPage() {
                         onRemoveSaved={id => setRemovedItemIds(prev => [...prev, id])}
                       />
                       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                        <button onClick={() => setIsEditing(false)} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.7)', fontSize: 13, padding: '8px 14px', borderRadius: 6, cursor: 'pointer' }}>Cancel</button>
-                        <button onClick={saveCustomerInfo} disabled={isSavingEdit} style={{ background: '#4a9eff', border: 'none', color: '#fff', fontSize: 13, fontWeight: 700, padding: '8px 16px', borderRadius: 6, cursor: isSavingEdit ? 'not-allowed' : 'pointer', opacity: isSavingEdit ? 0.6 : 1 }}>{isSavingEdit ? 'Saving...' : 'Save Changes'}</button>
+                        <button onClick={() => setIsEditing(false)} style={{ background: 'rgba(15,23,42,0.05)', border: '1px solid rgba(15,23,42,0.12)', color: '#334155', fontSize: 13, padding: '8px 14px', borderRadius: 6, cursor: 'pointer' }}>Cancel</button>
+                        <button onClick={saveCustomerInfo} disabled={isSavingEdit} style={{ background: '#2563eb', border: 'none', color: '#fff', fontSize: 13, fontWeight: 700, padding: '8px 16px', borderRadius: 6, cursor: isSavingEdit ? 'not-allowed' : 'pointer', opacity: isSavingEdit ? 0.6 : 1 }}>{isSavingEdit ? 'Saving...' : 'Save Changes'}</button>
                       </div>
                     </>
                   )}
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: 1, margin: 0 }}>Delivery Information</h3>
+                  <h3 style={{ fontSize: 14, fontWeight: 600, color: '#334155', textTransform: 'uppercase', letterSpacing: 1, margin: 0 }}>Delivery Information</h3>
                   {!isEditing ? (
                     <button
                       onClick={() => startEditing(selectedOrder)}
-                      style={{ background: 'none', border: 'none', color: '#4a9eff', fontSize: 12, cursor: 'pointer' }}
+                      style={{ background: 'none', border: 'none', color: '#2563eb', fontSize: 12, cursor: 'pointer' }}
                     >
                       Edit Info
                     </button>
                   ) : (
                     <div style={{ display: 'flex', gap: 8 }}>
-                      <button onClick={() => setIsEditing(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', fontSize: 12, cursor: 'pointer' }}>Cancel</button>
-                      <button onClick={saveCustomerInfo} disabled={isSavingEdit} style={{ background: '#4a9eff', border: 'none', color: '#fff', fontSize: 12, padding: '4px 8px', borderRadius: 4, cursor: isSavingEdit ? 'not-allowed' : 'pointer', opacity: isSavingEdit ? 0.6 : 1 }}>{isSavingEdit ? 'Saving...' : 'Save'}</button>
+                      <button onClick={() => setIsEditing(false)} style={{ background: 'none', border: 'none', color: '#475569', fontSize: 12, cursor: 'pointer' }}>Cancel</button>
+                      <button onClick={saveCustomerInfo} disabled={isSavingEdit} style={{ background: '#2563eb', border: 'none', color: '#fff', fontSize: 12, padding: '4px 8px', borderRadius: 4, cursor: isSavingEdit ? 'not-allowed' : 'pointer', opacity: isSavingEdit ? 0.6 : 1 }}>{isSavingEdit ? 'Saving...' : 'Save'}</button>
                     </div>
                   )}
                 </div>
-                <div style={{ background: 'rgba(255,255,255,0.03)', padding: 16, borderRadius: 8, border: '1px solid rgba(255,255,255,0.05)', marginBottom: 20 }}>
+                <div style={{ background: 'rgba(15,23,42,0.03)', padding: 16, borderRadius: 8, border: '1px solid rgba(15,23,42,0.06)', marginBottom: 20 }}>
                   {!isEditing ? (
                     <>
-                      <p style={{ fontSize: 15, fontWeight: 600, color: '#fff', marginBottom: 4 }}>{selectedOrder.customer_name}</p>
-                      <p style={{ fontSize: 14, color: '#4a9eff', marginBottom: 8 }}>{selectedOrder.phone}</p>
-                      <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}>{selectedOrder.address}</p>
+                      <p style={{ fontSize: 15, fontWeight: 600, color: '#0f172a', marginBottom: 4 }}>{selectedOrder.customer_name}</p>
+                      <p style={{ fontSize: 14, color: '#2563eb', marginBottom: 8 }}>{selectedOrder.phone}</p>
+                      <p style={{ fontSize: 13, color: '#334155', lineHeight: 1.5 }}>{selectedOrder.address}</p>
                       {selectedOrder.ip_address && (
-                        <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-                          <span style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: 1 }}>Client IP</span>
-                          <p style={{ fontSize: 13, fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)', marginTop: 4 }}>
+                        <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(15,23,42,0.07)' }}>
+                          <span style={{ fontSize: 10, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: 1 }}>Client IP</span>
+                          <p style={{ fontSize: 13, fontFamily: 'monospace', color: '#475569', marginTop: 4 }}>
                             {selectedOrder.ip_address}
                           </p>
                         </div>
@@ -972,9 +972,9 @@ export default function OrdersPage() {
                     </>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      <input value={editForm.name} onChange={e => setEditForm({ ...editForm, name: e.target.value })} style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '8px', borderRadius: 4, color: '#fff', fontSize: 13 }} placeholder="Customer Name" />
-                      <input value={editForm.phone} onChange={e => setEditForm({ ...editForm, phone: e.target.value })} style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '8px', borderRadius: 4, color: '#fff', fontSize: 13 }} placeholder="Phone Number" />
-                      <textarea value={editForm.address} onChange={e => setEditForm({ ...editForm, address: e.target.value })} style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '8px', borderRadius: 4, color: '#fff', fontSize: 13, resize: 'vertical', minHeight: 60 }} placeholder="Full Delivery Address" />
+                      <input value={editForm.name} onChange={e => setEditForm({ ...editForm, name: e.target.value })} style={{ width: '100%', background: '#fff', border: '1px solid rgba(15,23,42,0.12)', padding: '8px', borderRadius: 4, color: '#0f172a', fontSize: 13 }} placeholder="Customer Name" />
+                      <input value={editForm.phone} onChange={e => setEditForm({ ...editForm, phone: e.target.value })} style={{ width: '100%', background: '#fff', border: '1px solid rgba(15,23,42,0.12)', padding: '8px', borderRadius: 4, color: '#0f172a', fontSize: 13 }} placeholder="Phone Number" />
+                      <textarea value={editForm.address} onChange={e => setEditForm({ ...editForm, address: e.target.value })} style={{ width: '100%', background: '#fff', border: '1px solid rgba(15,23,42,0.12)', padding: '8px', borderRadius: 4, color: '#0f172a', fontSize: 13, resize: 'vertical', minHeight: 60 }} placeholder="Full Delivery Address" />
                     </div>
                   )}
                 </div>
@@ -982,10 +982,10 @@ export default function OrdersPage() {
                 {/* Courier & Fraud Assessment */}
                 {!isEditing && (
                   <div style={{ marginTop: 24 }}>
-                    <h3 style={{ fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>কুরিয়ার ও ফ্রড চেক রিপোর্ট</h3>
-                    <div style={{ background: 'rgba(255,255,255,0.03)', padding: 16, borderRadius: 8, border: '1px solid rgba(255,255,255,0.05)' }}>
+                    <h3 style={{ fontSize: 14, fontWeight: 600, color: '#334155', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>কুরিয়ার ও ফ্রড চেক রিপোর্ট</h3>
+                    <div style={{ background: 'rgba(15,23,42,0.03)', padding: 16, borderRadius: 8, border: '1px solid rgba(15,23,42,0.06)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 10, color: ratioData.meta?.stale ? '#f5a623' : 'rgba(255,255,255,0.35)' }}>
+                        <span style={{ fontSize: 10, color: ratioData.meta?.stale ? '#b45309' : '#64748b' }}>
                           {ratioData.meta?.fetched_at
                             ? `${ratioData.meta.stale ? '⚠️ পুরোনো (সেভ করা) ডেটা দেখানো হচ্ছে — সর্বশেষ' : 'সর্বশেষ আপডেট'}: ${formatFetchedAt(ratioData.meta.fetched_at)}`
                             : ''}
@@ -999,7 +999,7 @@ export default function OrdersPage() {
                           title="BD Courier থেকে নতুন করে ডেটা আনুন (এপিআই সার্চ লিমিট খরচ হবে)"
                           style={{
                             background: 'rgba(74,158,255,0.1)',
-                            color: '#4a9eff',
+                            color: '#2563eb',
                             border: '1px solid rgba(74,158,255,0.25)',
                             padding: '4px 10px',
                             borderRadius: 6,
@@ -1013,14 +1013,14 @@ export default function OrdersPage() {
                         </button>
                       </div>
                       {ratioData.loading ? (
-                        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>কুরিয়ার ডেলিভারি হিস্ট্রি ও কাস্টমার রিপোর্ট লোড হচ্ছে...</p>
+                        <p style={{ fontSize: 13, color: '#475569' }}>কুরিয়ার ডেলিভারি হিস্ট্রি ও কাস্টমার রিপোর্ট লোড হচ্ছে...</p>
                       ) : ratioData.error ? (
-                        <p style={{ fontSize: 13, color: '#ff4a4a' }}>রিপোর্ট লোড করতে ব্যর্থ হয়েছে: {ratioData.error}</p>
+                        <p style={{ fontSize: 13, color: '#dc2626' }}>রিপোর্ট লোড করতে ব্যর্থ হয়েছে: {ratioData.error}</p>
                       ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                           {/* BD Courier Stats */}
                           <div>
-                            <span style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: 1 }}>BD Courier রিপোর্ট (সব কুরিয়ার)</span>
+                            <span style={{ fontSize: 10, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: 1 }}>BD Courier রিপোর্ট (সব কুরিয়ার)</span>
                             {ratioData.steadfast ? (
                               ratioData.steadfast.error ? (
                                 <div style={{
@@ -1030,7 +1030,7 @@ export default function OrdersPage() {
                                   background: 'rgba(255,74,74,0.06)',
                                   border: '1px solid rgba(255,74,74,0.2)',
                                   fontSize: 12,
-                                  color: '#ff4a4a',
+                                  color: '#dc2626',
                                   fontWeight: 600,
                                   lineHeight: 1.5
                                 }}>
@@ -1042,24 +1042,24 @@ export default function OrdersPage() {
                                 <div style={{ marginTop: 8 }}>
                                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', gap: 12 }}>
                                     <div>
-                                      <p style={{ fontSize: 20, fontWeight: 800, color: (ratioData.steadfast.success_rate ?? 0) >= 80 ? '#44d375' : (ratioData.steadfast.success_rate ?? 0) >= 50 ? '#f5a623' : '#ff4a4a', margin: 0 }}>{ratioData.steadfast.success_rate}%</p>
-                                      <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>সাকসেস রেট (%)</p>
+                                      <p style={{ fontSize: 20, fontWeight: 800, color: (ratioData.steadfast.success_rate ?? 0) >= 80 ? '#15803d' : (ratioData.steadfast.success_rate ?? 0) >= 50 ? '#b45309' : '#dc2626', margin: 0 }}>{ratioData.steadfast.success_rate}%</p>
+                                      <p style={{ fontSize: 10, color: '#64748b', margin: '2px 0 0' }}>সাকসেস রেট (%)</p>
                                     </div>
                                     <div>
-                                      <p style={{ fontSize: 20, fontWeight: 800, color: '#fff', margin: 0 }}>{ratioData.steadfast.total}</p>
-                                      <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>মোট পার্সেল</p>
+                                      <p style={{ fontSize: 20, fontWeight: 800, color: '#0f172a', margin: 0 }}>{ratioData.steadfast.total}</p>
+                                      <p style={{ fontSize: 10, color: '#64748b', margin: '2px 0 0' }}>মোট পার্সেল</p>
                                     </div>
                                     <div>
-                                      <p style={{ fontSize: 20, fontWeight: 800, color: '#44d375', margin: 0 }}>{ratioData.steadfast.success}</p>
-                                      <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>ডেলিভারড</p>
+                                      <p style={{ fontSize: 20, fontWeight: 800, color: '#15803d', margin: 0 }}>{ratioData.steadfast.success}</p>
+                                      <p style={{ fontSize: 10, color: '#64748b', margin: '2px 0 0' }}>ডেলিভারড</p>
                                     </div>
                                     <div>
-                                      <p style={{ fontSize: 20, fontWeight: 800, color: '#ff4a4a', margin: 0 }}>{ratioData.steadfast.cancel}</p>
-                                      <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>ক্যানসেল</p>
+                                      <p style={{ fontSize: 20, fontWeight: 800, color: '#dc2626', margin: 0 }}>{ratioData.steadfast.cancel}</p>
+                                      <p style={{ fontSize: 10, color: '#64748b', margin: '2px 0 0' }}>ক্যানসেল</p>
                                     </div>
                                     <div>
-                                      <p style={{ fontSize: 20, fontWeight: 800, color: (ratioData.steadfast.fraud_reports?.length ?? 0) > 0 ? '#ff4a4a' : '#fff', margin: 0 }}>{ratioData.steadfast.fraud_reports?.length ?? 0}</p>
-                                      <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>ফ্রড রিপোর্ট</p>
+                                      <p style={{ fontSize: 20, fontWeight: 800, color: (ratioData.steadfast.fraud_reports?.length ?? 0) > 0 ? '#dc2626' : '#0f172a', margin: 0 }}>{ratioData.steadfast.fraud_reports?.length ?? 0}</p>
+                                      <p style={{ fontSize: 10, color: '#64748b', margin: '2px 0 0' }}>ফ্রড রিপোর্ট</p>
                                     </div>
                                   </div>
 
@@ -1068,7 +1068,7 @@ export default function OrdersPage() {
                                     <div style={{ marginTop: 14, overflowX: 'auto' }}>
                                       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                                         <thead>
-                                          <tr style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, textAlign: 'left' }}>
+                                          <tr style={{ color: '#64748b', fontSize: 10, textAlign: 'left' }}>
                                             <th style={{ padding: '6px 8px', fontWeight: 600 }}>কুরিয়ার</th>
                                             <th style={{ padding: '6px 8px', fontWeight: 600 }}>Total</th>
                                             <th style={{ padding: '6px 8px', fontWeight: 600 }}>OK</th>
@@ -1078,17 +1078,17 @@ export default function OrdersPage() {
                                         </thead>
                                         <tbody>
                                           {ratioData.steadfast.couriers.map(c => (
-                                            <tr key={c.key} style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-                                              <td style={{ padding: '8px', color: 'rgba(255,255,255,0.85)', fontWeight: 600 }}>
+                                            <tr key={c.key} style={{ borderTop: '1px solid rgba(15,23,42,0.07)' }}>
+                                              <td style={{ padding: '8px', color: '#334155', fontWeight: 600 }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                   {c.logo && <img src={c.logo} alt="" height={16} style={{ height: 16, maxWidth: 60, objectFit: 'contain', background: '#fff', borderRadius: 3, padding: 2 }} />}
                                                   {c.name}
                                                 </div>
                                               </td>
-                                              <td style={{ padding: '8px', color: '#fff' }}>{c.total}</td>
-                                              <td style={{ padding: '8px', color: '#44d375' }}>{c.success}</td>
-                                              <td style={{ padding: '8px', color: c.cancel > 0 ? '#ff4a4a' : 'rgba(255,255,255,0.5)' }}>{c.cancel}</td>
-                                              <td style={{ padding: '8px', color: 'rgba(255,255,255,0.8)' }}>{c.success_rate}%</td>
+                                              <td style={{ padding: '8px', color: '#0f172a' }}>{c.total}</td>
+                                              <td style={{ padding: '8px', color: '#15803d' }}>{c.success}</td>
+                                              <td style={{ padding: '8px', color: c.cancel > 0 ? '#dc2626' : '#475569' }}>{c.cancel}</td>
+                                              <td style={{ padding: '8px', color: '#334155' }}>{c.success_rate}%</td>
                                             </tr>
                                           ))}
                                         </tbody>
@@ -1104,7 +1104,7 @@ export default function OrdersPage() {
                                     background: (ratioData.steadfast.success_rate ?? 0) >= 80 ? 'rgba(68,211,117,0.05)' : (ratioData.steadfast.success_rate ?? 0) >= 50 ? 'rgba(245,166,35,0.05)' : 'rgba(255,74,74,0.05)',
                                     border: `1px solid ${(ratioData.steadfast.success_rate ?? 0) >= 80 ? 'rgba(68,211,117,0.15)' : (ratioData.steadfast.success_rate ?? 0) >= 50 ? 'rgba(245,166,35,0.15)' : 'rgba(255,74,74,0.15)'}`,
                                     fontSize: 12,
-                                    color: (ratioData.steadfast.success_rate ?? 0) >= 80 ? '#44d375' : (ratioData.steadfast.success_rate ?? 0) >= 50 ? '#f5a623' : '#ff4a4a',
+                                    color: (ratioData.steadfast.success_rate ?? 0) >= 80 ? '#15803d' : (ratioData.steadfast.success_rate ?? 0) >= 50 ? '#b45309' : '#dc2626',
                                     fontWeight: 600,
                                     textAlign: 'center'
                                   }}>
@@ -1120,7 +1120,7 @@ export default function OrdersPage() {
                                   {/* Fraud Reports/Comments from other merchants */}
                                   {ratioData.steadfast.fraud_reports && ratioData.steadfast.fraud_reports.length > 0 && (
                                     <div style={{ marginTop: 16 }}>
-                                      <span style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: 1 }}>মার্চেন্ট ফিডব্যাক / কমেন্ট সমূহ ({ratioData.steadfast.fraud_reports.length})</span>
+                                      <span style={{ fontSize: 10, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: 1 }}>মার্চেন্ট ফিডব্যাক / কমেন্ট সমূহ ({ratioData.steadfast.fraud_reports.length})</span>
                                       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
                                         {ratioData.steadfast.fraud_reports.map((report: any, idx: number) => {
                                           const commentText = typeof report === 'string'
@@ -1145,22 +1145,22 @@ export default function OrdersPage() {
                                             <div key={report?.id ?? idx} style={{ background: 'rgba(255,74,74,0.04)', border: '1px solid rgba(255,74,74,0.15)', borderRadius: 8, padding: '10px 12px' }}>
                                               {(reportPhone || reporterName || courierName) && (
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
-                                                  <span style={{ fontSize: 11, fontWeight: 600, color: '#ff4a4a' }}>
+                                                  <span style={{ fontSize: 11, fontWeight: 600, color: '#dc2626' }}>
                                                     {reporterName || reportPhone}
                                                   </span>
                                                   {courierName && (
-                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>
+                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 10, fontWeight: 600, color: '#475569' }}>
                                                       {courierLogo && <img src={courierLogo} alt="" height={14} style={{ height: 14, maxWidth: 50, objectFit: 'contain', background: '#fff', borderRadius: 3, padding: 1 }} />}
                                                       {courierName}
                                                     </span>
                                                   )}
                                                 </div>
                                               )}
-                                              <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.85)', lineHeight: 1.4, margin: 0 }}>
+                                              <p style={{ fontSize: 12, color: '#334155', lineHeight: 1.4, margin: 0 }}>
                                                 {commentText}
                                               </p>
                                               {reportDateLabel && (
-                                                <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.35)', marginTop: 6, marginBottom: 0 }}>
+                                                <p style={{ fontSize: 9, color: '#64748b', marginTop: 6, marginBottom: 0 }}>
                                                   {reportDateLabel}
                                                 </p>
                                               )}
@@ -1173,7 +1173,7 @@ export default function OrdersPage() {
                                 </div>
                               )
                             ) : (
-                              <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.3)', margin: '8px 0 0' }}>এই নাম্বারে কুরিয়ারে ইতিপূর্বে কোনো পার্সেল পাঠানোর গ্লোবাল রেকর্ড পাওয়া যায়নি।</p>
+                              <p style={{ fontSize: 12, color: '#64748b', margin: '8px 0 0' }}>এই নাম্বারে কুরিয়ারে ইতিপূর্বে কোনো পার্সেল পাঠানোর গ্লোবাল রেকর্ড পাওয়া যায়নি।</p>
                             )}
                           </div>
                         </div>
@@ -1185,68 +1185,68 @@ export default function OrdersPage() {
 
               {/* Right: Summary + Actions */}
               <div>
-                <h3 style={{ fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>Order Summary</h3>
-                <div style={{ background: 'rgba(255,255,255,0.03)', padding: 16, borderRadius: 8, border: '1px solid rgba(255,255,255,0.05)', marginBottom: 24 }}>
+                <h3 style={{ fontSize: 14, fontWeight: 600, color: '#334155', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>Order Summary</h3>
+                <div style={{ background: 'rgba(15,23,42,0.03)', padding: 16, borderRadius: 8, border: '1px solid rgba(15,23,42,0.06)', marginBottom: 24 }}>
                   {!isEditing ? (
                     <>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10, fontSize: 13, color: 'rgba(255,255,255,0.7)' }}><span>Subtotal</span><span>{fmt(selectedOrder.subtotal)}</span></div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10, fontSize: 13, color: 'rgba(255,255,255,0.7)' }}><span>Shipping</span><span>{fmt(selectedOrder.shipping)}</span></div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10, fontSize: 13, color: '#334155' }}><span>Subtotal</span><span>{fmt(selectedOrder.subtotal)}</span></div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10, fontSize: 13, color: '#334155' }}><span>Shipping</span><span>{fmt(selectedOrder.shipping)}</span></div>
                       {selectedOrder.discount > 0 && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10, fontSize: 13, color: '#f5a623' }}><span>Discount</span><span>-{fmt(selectedOrder.discount)}</span></div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10, fontSize: 13, color: '#b45309' }}><span>Discount</span><span>-{fmt(selectedOrder.discount)}</span></div>
                       )}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.1)', fontSize: 16, fontWeight: 700, color: '#fff' }}>
-                        <span>Total</span><span style={{ color: '#4a9eff' }}>{fmt(selectedOrder.total)}</span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(15,23,42,0.12)', fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
+                        <span>Total</span><span style={{ color: '#2563eb' }}>{fmt(selectedOrder.total)}</span>
                       </div>
                     </>
                   ) : (() => {
                     const { subtotal, total } = calculateEditTotals(editForm);
                     return (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#334155' }}>
                           <span>Subtotal</span>
                           <span>{fmt(subtotal)}</span>
                         </div>
                         
                         <div>
-                          <label style={{ display: 'block', fontSize: 11, color: 'rgba(255,255,255,0.5)', marginBottom: 4 }}>Shipping (৳)</label>
+                          <label style={{ display: 'block', fontSize: 11, color: '#475569', marginBottom: 4 }}>Shipping (৳)</label>
                           <input
                             type="number"
                             value={editForm.shipping}
                             onChange={e => setEditForm({ ...editForm, shipping: parseFloat(e.target.value) || 0 })}
-                            style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px 8px', borderRadius: 4, color: '#fff', fontSize: 13 }}
+                            style={{ width: '100%', background: '#fff', border: '1px solid rgba(15,23,42,0.12)', padding: '6px 8px', borderRadius: 4, color: '#0f172a', fontSize: 13 }}
                           />
                         </div>
                         
                         <div>
-                          <label style={{ display: 'block', fontSize: 11, color: 'rgba(255,255,255,0.5)', marginBottom: 4 }}>Discount (৳)</label>
+                          <label style={{ display: 'block', fontSize: 11, color: '#475569', marginBottom: 4 }}>Discount (৳)</label>
                           <input
                             type="number"
                             value={editForm.discount}
                             onChange={e => setEditForm({ ...editForm, discount: parseFloat(e.target.value) || 0 })}
-                            style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px 8px', borderRadius: 4, color: '#fff', fontSize: 13 }}
+                            style={{ width: '100%', background: '#fff', border: '1px solid rgba(15,23,42,0.12)', padding: '6px 8px', borderRadius: 4, color: '#0f172a', fontSize: 13 }}
                           />
                         </div>
                         
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.1)', fontSize: 16, fontWeight: 700, color: '#fff' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(15,23,42,0.12)', fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
                           <span>Total</span>
-                          <span style={{ color: '#4a9eff' }}>{fmt(total)}</span>
+                          <span style={{ color: '#2563eb' }}>{fmt(total)}</span>
                         </div>
                       </div>
                     );
                   })()}
                 </div>
 
-                <h3 style={{ fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>Payment</h3>
-                <div style={{ background: 'rgba(255,255,255,0.03)', padding: 16, borderRadius: 8, border: '1px solid rgba(255,255,255,0.05)', marginBottom: 24 }}>
+                <h3 style={{ fontSize: 14, fontWeight: 600, color: '#334155', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>Payment</h3>
+                <div style={{ background: 'rgba(15,23,42,0.03)', padding: 16, borderRadius: 8, border: '1px solid rgba(15,23,42,0.06)', marginBottom: 24 }}>
                   <span className={`badge ${selectedOrder.payment_method === 'cash' ? 'badge-inactive' : 'badge-active'}`} style={{ fontSize: 13, display: 'block', textAlign: 'center', padding: '8px' }}>
                     {selectedOrder.payment_method === 'cash' ? 'Cash on Delivery' : 'Online Payment (' + selectedOrder.payment_method + ')'}
                   </span>
                   {selectedOrder.payment_method !== 'cash' && (
-                    <p style={{ textAlign: 'center', fontSize: 12, color: '#44d375', marginTop: 8 }}>Paid: {fmt(selectedOrder.amount_paid)}</p>
+                    <p style={{ textAlign: 'center', fontSize: 12, color: '#15803d', marginTop: 8 }}>Paid: {fmt(selectedOrder.amount_paid)}</p>
                   )}
                 </div>
 
-                <h3 style={{ fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>Actions</h3>
+                <h3 style={{ fontSize: 14, fontWeight: 600, color: '#334155', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>Actions</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 
                   {renderCourierControls(selectedOrder, true)}
@@ -1257,10 +1257,10 @@ export default function OrdersPage() {
                   )}
                   {renderOrderActions(selectedOrder, true)}
 
-                  <div style={{ marginTop: 8, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                  <div style={{ marginTop: 8, paddingTop: 12, borderTop: '1px solid rgba(15,23,42,0.12)' }}>
                     <button
                       onClick={() => deleteOrder(selectedOrder.id)}
-                      style={{ width: '100%', background: 'rgba(255,74,74,0.1)', color: '#ff4a4a', border: '1px dashed #ff4a4a', padding: '10px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                      style={{ width: '100%', background: 'rgba(255,74,74,0.1)', color: '#dc2626', border: '1px dashed #ff4a4a', padding: '10px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
                     >
                       Permanently Delete Order
                     </button>
@@ -1378,13 +1378,13 @@ function ConfirmModal({ isOpen, title, message, onConfirm, onCancel, confirmText
     <div className="modal-overlay" style={{ zIndex: 9999 }}>
       <div className="modal-box" style={{ maxWidth: 450, padding: 30, textAlign: 'center' }}>
         <div style={{ width: 60, height: 60, borderRadius: 30, background: isDanger ? 'rgba(255,74,74,0.1)' : 'rgba(74,158,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
-          {isDanger ? <X size={30} color="#ff4a4a" /> : <ShoppingBag size={30} color="#4a9eff" />}
+          {isDanger ? <X size={30} color="#dc2626" /> : <ShoppingBag size={30} color="#2563eb" />}
         </div>
-        <h2 style={{ fontSize: 20, fontWeight: 700, color: '#fff', marginBottom: 12 }}>{title}</h2>
-        <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, marginBottom: 30 }}>{message}</p>
+        <h2 style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', marginBottom: 12 }}>{title}</h2>
+        <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, marginBottom: 30 }}>{message}</p>
         <div style={{ display: 'flex', gap: 12 }}>
-          <button onClick={onCancel} style={{ flex: 1, padding: '12px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
-          <button onClick={() => { onConfirm(); onCancel(); }} style={{ flex: 1, padding: '12px', borderRadius: 8, background: isDanger ? '#ff4a4a' : '#4a9eff', color: '#fff', border: 'none', fontWeight: 700, cursor: 'pointer' }}>{confirmText || 'Confirm'}</button>
+          <button onClick={onCancel} style={{ flex: 1, padding: '12px', borderRadius: 8, background: 'rgba(15,23,42,0.05)', color: '#0f172a', border: '1px solid rgba(15,23,42,0.12)', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
+          <button onClick={() => { onConfirm(); onCancel(); }} style={{ flex: 1, padding: '12px', borderRadius: 8, background: isDanger ? '#ff4a4a' : '#2563eb', color: '#fff', border: 'none', fontWeight: 700, cursor: 'pointer' }}>{confirmText || 'Confirm'}</button>
         </div>
       </div>
     </div>
